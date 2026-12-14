@@ -48,9 +48,15 @@ interface CrowdAgent {
   startZ: number;
   targetX: number;
   targetZ: number;
+  posX: number;
+  posZ: number;
+  radius: number;
   progress: number;
   speed: number;
   phase: number;
+  jumpPhase: number;
+  swayPhase: number;
+  flagPhase: number;
   hasFlag: boolean;
   flagMesh?: THREE.Mesh;
   poleMesh?: THREE.Mesh;
@@ -1147,15 +1153,15 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
     laRengaBackdropMesh.position.set(0, STAGE_HEIGHT + 0.35, -4.35);
     stageGroup.add(laRengaBackdropMesh);
 
-    // 2.5D Illustrated Marshall Amplifier Stacks flanking the wider stage
-    const marshallLeftMesh = makeCutoutMesh(fallbackCutoutTex, 6.2, 5.75, 0.25);
-    marshallLeftMesh.position.set(-9.85, STAGE_HEIGHT, -0.65);
-    marshallLeftMesh.rotation.y = 0.18;
+    // 2.5D Illustrated Marshall Amplifier Stacks flanking the outer back corners of the stage
+    const marshallLeftMesh = makeCutoutMesh(fallbackCutoutTex, 5.8, 5.45, 0.25);
+    marshallLeftMesh.position.set(-11.45, STAGE_HEIGHT, -2.35);
+    marshallLeftMesh.rotation.y = 0.26;
     stageGroup.add(marshallLeftMesh);
 
-    const marshallRightMesh = makeCutoutMesh(fallbackCutoutTex, 6.2, 5.75, 0.25);
-    marshallRightMesh.position.set(9.85, STAGE_HEIGHT, -0.65);
-    marshallRightMesh.rotation.y = -0.18;
+    const marshallRightMesh = makeCutoutMesh(fallbackCutoutTex, 5.8, 5.45, 0.25);
+    marshallRightMesh.position.set(11.45, STAGE_HEIGHT, -2.35);
+    marshallRightMesh.rotation.y = -0.26;
     stageGroup.add(marshallRightMesh);
 
     // 2.5D Illustrated Wedge Floor Monitors along the wider front edge of the stage
@@ -1178,17 +1184,17 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
 
     // 2.5D Illustrated Spare Electric Guitars on Stands (from stage_01.png)
     const guitarsOnStandMesh = makeCutoutMesh(fallbackCutoutTex, 3.6, 4.4, 0.25);
-    guitarsOnStandMesh.position.set(7.6, STAGE_HEIGHT, 1.55);
-    guitarsOnStandMesh.rotation.y = -0.22;
+    guitarsOnStandMesh.position.set(10.1, STAGE_HEIGHT, 1.35);
+    guitarsOnStandMesh.rotation.y = -0.26;
     stageGroup.add(guitarsOnStandMesh);
 
     // 2.5D Illustrated Equipment Boxes & Coiled Cables (from stage_01.png)
     const cableBoxesLeftMesh = makeCutoutMesh(fallbackCutoutTex, 3.25, 2.15, 0.25);
-    cableBoxesLeftMesh.position.set(-10.6, STAGE_HEIGHT, 2.85);
+    cableBoxesLeftMesh.position.set(-11.4, STAGE_HEIGHT, 2.85);
     stageGroup.add(cableBoxesLeftMesh);
 
     const cableBoxesRightMesh = makeCutoutMesh(fallbackCutoutTex, 3.25, 2.15, 0.25);
-    cableBoxesRightMesh.position.set(10.6, STAGE_HEIGHT, 2.85);
+    cableBoxesRightMesh.position.set(11.4, STAGE_HEIGHT, 2.85);
     stageGroup.add(cableBoxesRightMesh);
 
     // 2.5D Illustrated Metal Crowd Control Barriers ("La Valla" spanning the wider stage front)
@@ -1261,28 +1267,31 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
     });
 
     // ============================================================================
-    // 4B. 4 CHOPPER MOTORCYCLES PARKED ON THE SIDES OF THE STAGE BELOW/BEHIND THE NECOCHEA SCREENS
+    // 4B. 4 CHOPPER MOTORCYCLES PARKED UP ON THE BACK OF THE STAGE (Flanking Tanque & Backdrop!)
     // ============================================================================
-    const motoPositions: { x: number; z: number; ry: number }[] = [
-      // Left side of stage (under & behind the Left "La Renga Necochea" screen at x = -17.8)
-      { x: -16.0, z: 2.05, ry: 0.28 },
-      { x: -18.8, z: -0.25, ry: 0.18 },
-      // Right side of stage (under & behind the Right "La Renga Necochea" screen at x = +17.8)
-      { x: 16.0, z: 2.05, ry: -0.28 },
-      { x: 18.8, z: -0.25, ry: -0.18 },
+    const motoPositions: { x: number; z: number; ry: number; flipX: boolean }[] = [
+      // Left backline on stage (facing center-right toward Tanque)
+      { x: -5.55, z: -3.25, ry: 0.22, flipX: false },
+      { x: -8.95, z: -1.75, ry: 0.34, flipX: false },
+      // Right backline on stage (facing center-left toward Tanque)
+      { x: 5.55, z: -3.25, ry: -0.22, flipX: true },
+      { x: 8.95, z: -1.75, ry: -0.34, flipX: false },
     ];
-    const motorcycleMeshes: THREE.Mesh[] = motoPositions.map(({ x, z, ry }) => {
-      const mMesh = makeCutoutMesh(fallbackCutoutTex, 4.35, 2.95, 0.22);
-      mMesh.position.set(x, 0, z);
+    const motorcycleMeshes: THREE.Mesh[] = motoPositions.map(({ x, z, ry, flipX }) => {
+      const mMesh = makeCutoutMesh(fallbackCutoutTex, 4.05, 2.75, 0.22);
+      mMesh.position.set(x, STAGE_HEIGHT, z);
       mMesh.rotation.y = ry;
+      if (flipX) {
+        mMesh.scale.x = -1;
+      }
       stageGroup.add(mMesh);
       return mMesh;
     });
 
-    // Warm lights illuminating the 4 motorcycles under the Necochea screens
-    [-17.8, 17.8].forEach((mx) => {
-      const motoLight = new THREE.PointLight(0xff9e44, 12, 16, 1.3);
-      motoLight.position.set(mx, 2.8, 2.4);
+    // Warm amber backline lights illuminating the 4 motorcycles on the rear of the stage
+    [-6.8, 6.8].forEach((mx) => {
+      const motoLight = new THREE.PointLight(0xffa048, 10, 14, 1.4);
+      motoLight.position.set(mx, STAGE_HEIGHT + 2.6, -1.2);
       stageGroup.add(motoLight);
     });
 
@@ -1404,25 +1413,41 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
     stageFireGroup.visible = false;
     stageGroup.add(stageFireGroup);
 
-    // Reward 2: Stadium Volumetric Lasers ("Haces de Luz de Huracán")
+    // Reward 2: Stadium Volumetric Lasers ("Haces de Luz de Huracán") sweeping IN FRONT of the stage over the crowd
     const stadiumLasersGroup = new THREE.Group();
     const laserBeamMeshes: { mesh: THREE.Mesh; phase: number; baseX: number }[] = [];
-    const laserGeo = new THREE.ConeGeometry(3.4, 30, 16, 1, true);
-    laserGeo.translate(0, -15, 0);
+    const laserGeo = new THREE.ConeGeometry(3.2, 28, 16, 1, true);
+    laserGeo.translate(0, -14, 0);
+    const laserLampGeo = new THREE.SphereGeometry(0.32, 10, 8);
     [-10.4, -6.2, -2.1, 2.1, 6.2, 10.4].forEach((lx, idx) => {
       const isAmber = idx % 2 === 0;
+      const beamColor = isAmber ? 0xf59e0b : 0xef4444;
       const beamMat = new THREE.MeshBasicMaterial({
-        color: isAmber ? 0xf59e0b : 0xef4444,
+        color: beamColor,
         transparent: true,
-        opacity: 0.22,
+        opacity: 0.24,
         side: THREE.DoubleSide,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       });
       const beam = new THREE.Mesh(laserGeo, beamMat);
-      beam.position.set(lx, 14.2, 1.3);
-      beam.rotation.x = 0.72;
+      beam.position.set(lx, 15.6, 4.2);
+      // Negative rotation.x tilts a -Y cone FORWARD (+Z) out in front of the stage & over the audience
+      beam.rotation.x = -0.64;
+      beam.renderOrder = 3;
       stadiumLasersGroup.add(beam);
+
+      const lampGlowMat = new THREE.MeshBasicMaterial({
+        color: isAmber ? 0xfef08a : 0xfca5a5,
+        transparent: true,
+        opacity: 0.9,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const lamp = new THREE.Mesh(laserLampGeo, lampGlowMat);
+      lamp.position.set(lx, 15.6, 4.2);
+      stadiumLasersGroup.add(lamp);
+
       laserBeamMeshes.push({ mesh: beam, phase: idx * 0.95, baseX: lx });
     });
     stadiumLasersGroup.visible = false;
@@ -1824,6 +1849,7 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
       }
 
       const baseScale = 0.93 + (i % 5) * 0.0485;
+      const collisionRadius = (isShoulderRider ? 0.72 : 0.62) * baseScale;
       fanMesh.scale.set(baseScale, baseScale, baseScale);
       fanMesh.position.set(startX, 0, startZ);
       fanMesh.visible = i < 17;
@@ -1836,13 +1862,117 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
         startZ,
         targetX,
         targetZ,
+        posX: i < 17 ? targetX : startX,
+        posZ: i < 17 ? targetZ : startZ,
+        radius: collisionRadius,
         progress: i < 17 ? 1 : 0,
         speed: 0.25 + (i % 5) * 0.06,
         phase: i * 0.73,
+        jumpPhase: i * 0.73,
+        swayPhase: i * 0.73,
+        flagPhase: i * 0.73,
         hasFlag,
         flagMesh,
         baseScale,
       });
+    }
+
+    // Pre-allocated flat spatial hash grid (zero GC in render loop) for O(N) smooth, non-bouncing crowd separation
+    const CROWD_MIN_X = -14.5;
+    const CROWD_MAX_X = 21.8;
+    const CROWD_MIN_Z = -3.25;
+    const GRID_MIN_X = -18.0;
+    const GRID_MIN_Z = -6.0;
+    const GRID_CELL_SIZE = 1.85;
+    const GRID_COLS = 25; // covers x in [-18, 28.25]
+    const GRID_ROWS = 68; // covers z in [-6, 119.8]
+    const GRID_CELL_COUNT = GRID_COLS * GRID_ROWS;
+    const cellHead = new Int32Array(GRID_CELL_COUNT);
+    const agentNext = new Int32Array(MAX_AGENTS);
+    const visibleAgentIndices = new Int32Array(MAX_AGENTS);
+    const agentOllitaBoost = new Float32Array(MAX_AGENTS);
+    let flagClothPhase = 0;
+
+    // 3 staggered "Ollitas de Pogo" (mini circular mosh pits that open up for a few seconds and crash closed!)
+    const ollitaConfigs = [
+      { period: 11.5, phaseOffset: 1.8, baseRadius: 3.7, xMin: -6.5, xMax: 8.0, zFracMin: 0.16, zFracMax: 0.38 },
+      { period: 14.0, phaseOffset: 6.4, baseRadius: 3.4, xMin: -10.5, xMax: -1.0, zFracMin: 0.30, zFracMax: 0.60 },
+      { period: 15.8, phaseOffset: 10.6, baseRadius: 3.5, xMin: 2.0, xMax: 13.0, zFracMin: 0.28, zFracMax: 0.64 },
+    ];
+    const activeOllitaX = new Float32Array(3);
+    const activeOllitaZ = new Float32Array(3);
+    const activeOllitaR = new Float32Array(3);
+    const activeOllitaSwirl = new Float32Array(3);
+    const smoothstep = (edge0: number, edge1: number, x: number) => {
+      const t = THREE.MathUtils.clamp((x - edge0) / (edge1 - edge0), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+
+    // Relax all 1,120 resting target slots on init so no two fans share the same spot
+    for (let pass = 0; pass < 10; pass++) {
+      cellHead.fill(-1);
+      for (let i = 0; i < MAX_AGENTS; i++) {
+        const ag = agents[i];
+        const gx = Math.max(0, Math.min(GRID_COLS - 1, Math.floor((ag.targetX - GRID_MIN_X) / GRID_CELL_SIZE)));
+        const gz = Math.max(0, Math.min(GRID_ROWS - 1, Math.floor((ag.targetZ - GRID_MIN_Z) / GRID_CELL_SIZE)));
+        const cell = gz * GRID_COLS + gx;
+        agentNext[i] = cellHead[cell];
+        cellHead[cell] = i;
+      }
+
+      for (let i = 0; i < MAX_AGENTS; i++) {
+        const agA = agents[i];
+        const gx = Math.max(0, Math.min(GRID_COLS - 1, Math.floor((agA.targetX - GRID_MIN_X) / GRID_CELL_SIZE)));
+        const gz = Math.max(0, Math.min(GRID_ROWS - 1, Math.floor((agA.targetZ - GRID_MIN_Z) / GRID_CELL_SIZE)));
+        const minGX = gx > 0 ? gx - 1 : 0;
+        const maxGX = gx < GRID_COLS - 1 ? gx + 1 : GRID_COLS - 1;
+        const minGZ = gz > 0 ? gz - 1 : 0;
+        const maxGZ = gz < GRID_ROWS - 1 ? gz + 1 : GRID_ROWS - 1;
+
+        for (let nz = minGZ; nz <= maxGZ; nz++) {
+          const rowOff = nz * GRID_COLS;
+          for (let nx = minGX; nx <= maxGX; nx++) {
+            let j = cellHead[rowOff + nx];
+            while (j !== -1) {
+              if (j > i) {
+                const agB = agents[j];
+                let dx = agB.targetX - agA.targetX;
+                let dz = agB.targetZ - agA.targetZ;
+                const minDist = (agA.radius + agB.radius) * 1.05;
+                const distSq = dx * dx + dz * dz;
+                if (distSq < minDist * minDist) {
+                  let dist = Math.sqrt(distSq);
+                  if (dist < 0.001) {
+                    const fallbackAngle = (i * 1.618 + j * 0.73) % (Math.PI * 2);
+                    dx = Math.cos(fallbackAngle);
+                    dz = Math.sin(fallbackAngle);
+                    dist = 1;
+                  }
+                  const invDist = 1 / dist;
+                  const push = (minDist - dist) * 0.52;
+                  const px = dx * invDist * push;
+                  const pz = dz * invDist * push;
+                  agA.targetX = Math.max(CROWD_MIN_X, Math.min(CROWD_MAX_X, agA.targetX - px));
+                  agA.targetZ = Math.max(CROWD_MIN_Z, agA.targetZ - pz);
+                  agB.targetX = Math.max(CROWD_MIN_X, Math.min(CROWD_MAX_X, agB.targetX + px));
+                  agB.targetZ = Math.max(CROWD_MIN_Z, agB.targetZ + pz);
+                }
+              }
+              j = agentNext[j];
+            }
+          }
+        }
+      }
+    }
+
+    // Sync initial active fans to their relaxed non-overlapping positions
+    for (let i = 0; i < MAX_AGENTS; i++) {
+      const ag = agents[i];
+      if (i < 17) {
+        ag.posX = ag.targetX;
+        ag.posZ = ag.targetZ;
+        ag.mesh.position.set(ag.posX, 0, ag.posZ);
+      }
     }
 
     // Load all 15 hand-illustrated "Banderas de Palo" (9 from sheet 1 + 6 from sheet 2)
@@ -1982,52 +2112,251 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
             );
 
       const isAgitando = flareActiveRef.current;
-      const jumpSpeed = isAgitando ? 16.5 : isPogoSong ? 11.5 : 6.5;
-      const jumpHeight = isAgitando ? 0.68 : isPogoSong ? 0.42 : 0.16;
+      const jumpSpeed = isAgitando ? 15.5 : isPogoSong ? 11.2 : 6.5;
+      const jumpHeight = isAgitando ? 0.65 : isPogoSong ? 0.40 : 0.16;
 
+      // Compute the 3 staggered "Ollitas de Pogo" (circular pits that open smoothly, swirl, and close!)
+      // Only activate ollitas once there are enough fans in the sand (~45+) so circles look real
+      let activeOllitaCount = 0;
+      const crowdDepthZ = 6.0 + Math.pow(songRatio, 1.35) * 44.0;
+      if (activeCrowdCount >= 45) {
+        const maxOllitas = activeCrowdCount >= 280 ? 3 : activeCrowdCount >= 110 ? 2 : 1;
+        for (let o = 0; o < maxOllitas; o++) {
+          const cfg = ollitaConfigs[o];
+          const timeInCycle = elapsed + cfg.phaseOffset;
+          const cycleIdx = Math.floor(timeInCycle / cfg.period);
+          const u = (timeInCycle % cfg.period) / cfg.period;
+
+          // 0.00-0.34: closed | 0.34-0.52: opening | 0.52-0.74: holding & swirling | 0.74-0.88: closing!
+          let openFactor = 0;
+          if (u >= 0.34 && u < 0.52) {
+            openFactor = smoothstep(0.34, 0.52, u);
+          } else if (u >= 0.52 && u < 0.74) {
+            openFactor = 1.0;
+          } else if (u >= 0.74 && u < 0.88) {
+            openFactor = 1.0 - smoothstep(0.74, 0.88, u);
+          }
+
+          if (openFactor > 0.02) {
+            // Deterministic fresh center per cycle inside the currently occupied crowd area
+            const h1 = Math.sin(cycleIdx * 12.9898 + o * 78.233) * 43758.5453;
+            const randX = h1 - Math.floor(h1);
+            const h2 = Math.sin(cycleIdx * 39.3468 + o * 11.135) * 24634.6345;
+            const randZ = h2 - Math.floor(h2);
+
+            const ox = cfg.xMin + randX * (cfg.xMax - cfg.xMin);
+            const zLow = Math.max(1.8, crowdDepthZ * cfg.zFracMin);
+            const zHigh = Math.max(zLow + 2.0, crowdDepthZ * cfg.zFracMax);
+            const oz = zLow + randZ * (zHigh - zLow);
+
+            const radiusBoost = isAgitando ? 1.25 : isPogoSong ? 1.1 : 0.95;
+            activeOllitaX[activeOllitaCount] = ox;
+            activeOllitaZ[activeOllitaCount] = oz;
+            activeOllitaR[activeOllitaCount] = cfg.baseRadius * radiusBoost * openFactor;
+            activeOllitaSwirl[activeOllitaCount] =
+              openFactor * (o % 2 === 0 ? 1 : -1) * (isAgitando ? 1.35 : 0.85);
+            activeOllitaCount++;
+          }
+        }
+      }
+
+      // Step 1: Smooth damped movement + area-preserving "ollitas de pogo"
+      let visibleCount = 0;
       for (let i = 0; i < MAX_AGENTS; i++) {
         const ag = agents[i];
         const isSummoned = i < activeCrowdCount;
         const targetProg = isSummoned ? 1 : 0;
 
         ag.progress = THREE.MathUtils.damp(ag.progress, targetProg, ag.speed * 4.5, delta);
-        ag.mesh.visible = isSummoned || ag.progress > 0.02;
-        if (!ag.mesh.visible) continue;
+        const nowVisible = isSummoned || ag.progress > 0.02;
+        if (!nowVisible) {
+          if (ag.mesh.visible) {
+            ag.mesh.visible = false;
+            ag.posX = ag.startX;
+            ag.posZ = ag.startZ;
+          }
+          continue;
+        }
 
-        const curX = THREE.MathUtils.lerp(ag.startX, ag.targetX, ag.progress);
-        const curZ = THREE.MathUtils.lerp(ag.startZ, ag.targetZ, ag.progress);
+        const baseX = THREE.MathUtils.lerp(ag.startX, ag.targetX, ag.progress);
+        const baseZ = THREE.MathUtils.lerp(ag.startZ, ag.targetZ, ag.progress);
 
-        const swirl =
-          ag.progress > 0.85 && (isPogoSong || isAgitando)
-            ? Math.sin(elapsed * (isAgitando ? 5.5 : 2.2) + ag.phase) *
-              (isAgitando ? 0.65 : 0.35)
-            : 0;
+        if (!ag.mesh.visible) {
+          ag.mesh.visible = true;
+          ag.posX = baseX;
+          ag.posZ = baseZ;
+          ag.mesh.position.set(baseX, 0, baseZ);
+        }
 
-        ag.mesh.position.x = curX + swirl;
-        ag.mesh.position.z = curZ;
+        let desiredX = baseX;
+        let desiredZ = baseZ;
+        let rimBoost = 0;
 
+        if (ag.progress > 0.85) {
+          const swayAmp = isAgitando ? 0.28 : isPogoSong ? 0.16 : 0.06;
+          desiredX += Math.sin(elapsed * 2.0 + ag.phase) * swayAmp;
+          desiredZ += Math.cos(elapsed * 1.7 + ag.phase * 1.2) * (swayAmp * 0.6);
+
+          // Smooth area-preserving radial expansion for active "ollitas de pogo":
+          // r_new = sqrt(r^2 + pitR^2) preserves fan ordering so they step out cleanly without stacking!
+          for (let o = 0; o < activeOllitaCount; o++) {
+            const ox = activeOllitaX[o];
+            const oz = activeOllitaZ[o];
+            const pitR = activeOllitaR[o];
+            const dx = desiredX - ox;
+            const dz = desiredZ - oz;
+            const distSq = dx * dx + dz * dz;
+            const falloffR = pitR * 2.5 + 2.5;
+
+            if (distSq < falloffR * falloffR) {
+              let dist = Math.sqrt(distSq);
+              let rx: number;
+              let rz: number;
+              if (dist < 0.05) {
+                rx = Math.cos(ag.phase);
+                rz = Math.sin(ag.phase);
+                dist = 0.05;
+              } else {
+                rx = dx / dist;
+                rz = dz / dist;
+              }
+
+              const env = 1.0 - smoothstep(pitR * 1.1, falloffR, dist);
+              const radialShift = (Math.sqrt(dist * dist + pitR * pitR) - dist) * env;
+              const newR = dist + radialShift;
+
+              // Subtle tangential circle-pit rotation on the rim while the ollita is open
+              const rimWeight = 1.0 - smoothstep(0, pitR * 1.6, dist);
+              const swirlAngle = activeOllitaSwirl[o] * 0.24 * rimWeight;
+              const cosS = Math.cos(swirlAngle);
+              const sinS = Math.sin(swirlAngle);
+              const rrx = rx * cosS - rz * sinS;
+              const rrz = rx * sinS + rz * cosS;
+
+              desiredX = ox + rrx * newR;
+              desiredZ = oz + rrz * newR;
+              rimBoost = Math.max(rimBoost, rimWeight);
+            }
+          }
+        }
+
+        // Clamp gently inside beach sand & behind the valla
+        desiredX = Math.max(CROWD_MIN_X, Math.min(CROWD_MAX_X, desiredX));
+        desiredZ = Math.max(CROWD_MIN_Z, desiredZ);
+
+        // Critically damped glide toward target (zero velocity overshoot, zero elastic bounce)
+        const followRate = rimBoost > 0.1 ? 5.0 : 4.2;
+        ag.posX = THREE.MathUtils.damp(ag.posX, desiredX, followRate, delta);
+        ag.posZ = THREE.MathUtils.damp(ag.posZ, desiredZ, followRate, delta);
+
+        visibleAgentIndices[visibleCount++] = i;
+        agentOllitaBoost[i] = rimBoost;
+      }
+
+      // Step 2: 2-pass under-relaxed spatial-hash positional separation (PBD)
+      // Prevents fans from clipping through each other without ANY velocity rebound or jitter
+      for (let pass = 0; pass < 2; pass++) {
+        cellHead.fill(-1);
+        for (let vi = 0; vi < visibleCount; vi++) {
+          const idx = visibleAgentIndices[vi];
+          const ag = agents[idx];
+          const gx = Math.max(0, Math.min(GRID_COLS - 1, Math.floor((ag.posX - GRID_MIN_X) / GRID_CELL_SIZE)));
+          const gz = Math.max(0, Math.min(GRID_ROWS - 1, Math.floor((ag.posZ - GRID_MIN_Z) / GRID_CELL_SIZE)));
+          const cell = gz * GRID_COLS + gx;
+          agentNext[idx] = cellHead[cell];
+          cellHead[cell] = idx;
+        }
+
+        for (let vi = 0; vi < visibleCount; vi++) {
+          const i = visibleAgentIndices[vi];
+          const agA = agents[i];
+          if (agA.progress < 0.45) continue;
+
+          const gx = Math.max(0, Math.min(GRID_COLS - 1, Math.floor((agA.posX - GRID_MIN_X) / GRID_CELL_SIZE)));
+          const gz = Math.max(0, Math.min(GRID_ROWS - 1, Math.floor((agA.posZ - GRID_MIN_Z) / GRID_CELL_SIZE)));
+          const minGX = gx > 0 ? gx - 1 : 0;
+          const maxGX = gx < GRID_COLS - 1 ? gx + 1 : GRID_COLS - 1;
+          const minGZ = gz > 0 ? gz - 1 : 0;
+          const maxGZ = gz < GRID_ROWS - 1 ? gz + 1 : GRID_ROWS - 1;
+
+          for (let nz = minGZ; nz <= maxGZ; nz++) {
+            const rowOff = nz * GRID_COLS;
+            for (let nx = minGX; nx <= maxGX; nx++) {
+              let j = cellHead[rowOff + nx];
+              while (j !== -1) {
+                if (j > i) {
+                  const agB = agents[j];
+                  if (agB.progress >= 0.45) {
+                    let dx = agB.posX - agA.posX;
+                    let dz = agB.posZ - agA.posZ;
+                    // Slightly under resting init spacing (1.05) so idle fans never micro-collide
+                    const minDist = (agA.radius + agB.radius) * 0.96;
+                    const distSq = dx * dx + dz * dz;
+                    if (distSq < minDist * minDist) {
+                      let dist = Math.sqrt(distSq);
+                      const overlap = minDist - dist;
+                      if (overlap > 0.025) {
+                        if (dist < 0.001) {
+                          const fallbackAngle = (i * 1.618 + j * 0.73) % (Math.PI * 2);
+                          dx = Math.cos(fallbackAngle);
+                          dz = Math.sin(fallbackAngle);
+                          dist = 1;
+                        }
+                        const invDist = 1 / dist;
+                        // Under-relaxed push (< 0.5) guarantees monotone convergence with zero rebound
+                        const push = Math.min(0.22, overlap * 0.34);
+                        const px = dx * invDist * push;
+                        const pz = dz * invDist * push;
+                        agA.posX = Math.max(CROWD_MIN_X, Math.min(CROWD_MAX_X, agA.posX - px));
+                        agA.posZ = Math.max(CROWD_MIN_Z, agA.posZ - pz);
+                        agB.posX = Math.max(CROWD_MIN_X, Math.min(CROWD_MAX_X, agB.posX + px));
+                        agB.posZ = Math.max(CROWD_MIN_Z, agB.posZ + pz);
+                      }
+                    }
+                  }
+                }
+                j = agentNext[j];
+              }
+            }
+          }
+        }
+      }
+
+      // Step 3: Commit smoothly damped XY positions + continuous integrated jump/sway/flag phases
+      // Integrating phases via `phase += speed * delta` prevents frequency-modulation hyper-jumping!
+      const swayRate = isAgitando ? 4.8 : 2.3;
+      const swingSpeed = isAgitando ? 3.8 : isPogoSong ? 2.3 : 1.55;
+      const swingAngleZ = isAgitando ? 0.48 : isPogoSong ? 0.34 : 0.24;
+      const flagYawAmp = isAgitando ? 0.26 : 0.14;
+      const bodyYawAmp = isAgitando ? 0.24 : 0.15;
+      const bodyRollAmp = isAgitando ? 0.10 : 0.05;
+
+      for (let vi = 0; vi < visibleCount; vi++) {
+        const i = visibleAgentIndices[vi];
+        const ag = agents[i];
+        const rimBoost = agentOllitaBoost[i];
+
+        // Gentle visual low-pass filter so shoulder-to-shoulder slides stay completely fluid
+        ag.mesh.position.x = THREE.MathUtils.damp(ag.mesh.position.x, ag.posX, 14, delta);
+        ag.mesh.position.z = THREE.MathUtils.damp(ag.mesh.position.z, ag.posZ, 14, delta);
+
+        const localJumpHeight = jumpHeight + rimBoost * 0.20;
+        const localJumpSpeed = jumpSpeed + rimBoost * 1.4;
+        ag.jumpPhase += localJumpSpeed * delta;
         const bounce =
-          Math.abs(Math.sin(elapsed * jumpSpeed + ag.phase)) *
-          jumpHeight *
+          Math.abs(Math.sin(ag.jumpPhase)) *
+          localJumpHeight *
           (0.3 + 0.7 * ag.progress);
         ag.mesh.position.y = bounce;
 
-        ag.mesh.rotation.y =
-          Math.sin(elapsed * (isAgitando ? 6.0 : 2.5) + ag.phase) *
-          (isAgitando ? 0.32 : 0.18);
-        ag.mesh.rotation.z =
-          Math.cos(elapsed * (isAgitando ? 7.5 : 3.2) + ag.phase) *
-          (isAgitando ? 0.14 : 0.06);
+        ag.swayPhase += swayRate * delta;
+        ag.mesh.rotation.y = Math.sin(ag.swayPhase) * bodyYawAmp;
+        ag.mesh.rotation.z = Math.cos(ag.swayPhase * 1.25) * bodyRollAmp;
 
         if (ag.hasFlag && ag.flagMesh) {
-          // Rotate the pole flag left-to-right and back around the base of the wooden pole (0,0,0),
-          // while the cloth vertices undulate in the wind!
-          const swingSpeed = isAgitando ? 3.8 : isPogoSong ? 2.3 : 1.55;
-          const swingAngleZ = isAgitando ? 0.48 : isPogoSong ? 0.34 : 0.24; // ~14° to ~28° left-to-right arc
-          ag.flagMesh.rotation.z = Math.sin(elapsed * swingSpeed + ag.phase) * swingAngleZ;
-          ag.flagMesh.rotation.y =
-            Math.cos(elapsed * (swingSpeed * 0.85) + ag.phase) *
-            (isAgitando ? 0.26 : 0.14);
+          ag.flagPhase += swingSpeed * delta;
+          ag.flagMesh.rotation.z = Math.sin(ag.flagPhase) * swingAngleZ;
+          ag.flagMesh.rotation.y = Math.cos(ag.flagPhase * 0.85) * flagYawAmp;
         }
       }
 
@@ -2035,6 +2364,7 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
       // (keeps the wooden pole on the left straight while the cloth ripples towards the right tip)
       const waveSpeed = isAgitando ? 7.8 : isPogoSong ? 5.2 : 3.6;
       const waveBoost = isAgitando ? 1.55 : isPogoSong ? 1.18 : 0.85;
+      flagClothPhase += waveSpeed * delta;
       for (let gIdx = 0; gIdx < poleFlagWaveGeos.length; gIdx++) {
         const { geo, basePos } = poleFlagWaveGeos[gIdx];
         const posAttr = geo.attributes.position as THREE.BufferAttribute;
@@ -2051,10 +2381,10 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
           } else {
             const easeCloth = clothU * Math.sqrt(clothU);
             const primaryWave = Math.sin(
-              clothU * 5.2 - elapsed * waveSpeed + phaseOffset + by * 0.42
+              clothU * 5.2 - flagClothPhase + phaseOffset + by * 0.42
             );
             const secondaryRipple = Math.cos(
-              clothU * 9.6 - elapsed * (waveSpeed * 1.45) + phaseOffset
+              clothU * 9.6 - flagClothPhase * 1.45 + phaseOffset
             );
             const dz = (primaryWave * 0.36 + secondaryRipple * 0.11) * easeCloth * waveBoost;
             const dy = primaryWave * easeCloth * 0.055 * waveBoost;
@@ -2238,8 +2568,9 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
       if (hasLasers) {
         for (let l = 0; l < laserBeamMeshes.length; l++) {
           const lb = laserBeamMeshes[l];
-          lb.mesh.rotation.z = Math.sin(elapsed * 1.45 + lb.phase) * 0.48;
-          lb.mesh.rotation.x = 0.68 + Math.cos(elapsed * 1.1 + lb.phase) * 0.24;
+          lb.mesh.rotation.z = Math.sin(elapsed * 1.45 + lb.phase) * 0.45;
+          // Negative X rotation sweeps the downward volumetric cones FORWARD (+Z) over the front of the stage and crowd
+          lb.mesh.rotation.x = -0.64 + Math.cos(elapsed * 1.1 + lb.phase) * 0.22;
         }
       }
 

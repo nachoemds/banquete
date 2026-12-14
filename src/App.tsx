@@ -741,86 +741,155 @@ export default function App() {
           activeGuestAssetUrl={activeGuestTier.assetUrl}
         />
 
-        {/* Incoming Friend Shared Setlist Banner (?banquete=...) */}
-        {sharedFriendBanquete && (
-          <div className="absolute top-[132px] sm:top-24 left-2.5 right-2.5 sm:right-auto sm:left-6 z-20 max-w-md sketch-panel p-3 sm:p-3.5 rounded border-2 border-[#f59e0b] space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-mono font-bold text-[#f59e0b]">
-                🔥 LISTA COMPARTIDA POR UN AMIGO
-              </span>
-              <button
-                type="button"
-                onClick={() => setSharedFriendBanquete(null)}
-                className="text-xs text-[#a89984] hover:text-white cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <p className="text-xs text-[#f5efe2]">
-              <strong className="text-[#fbbf24]">{sharedFriendBanquete.author}</strong> compartió su Banquete{' '}
-              <strong>&ldquo;{sharedFriendBanquete.title}&rdquo;</strong> ({sharedFriendBanquete.score.toLocaleString('es-AR')} pts ·{' '}
-              {sharedFriendBanquete.songIds.length} temas).
-            </p>
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => {
-                  handleLoadPreset(sharedFriendBanquete.songIds);
-                  setSharedFriendBanquete(null);
-                }}
-                className="px-3 py-1.5 text-xs font-bold bg-[#b91c1c] hover:bg-[#dc2626] text-white rounded cursor-pointer"
-              >
-                Cargar y Escuchar su Lista
-              </button>
+        {/* Top-Left HUD Stack: Stage Badge + Subtle Mouse Controls Hint + Optional Shared Banner */}
+        <div className="pointer-events-none absolute top-2 left-2.5 right-2.5 sm:right-auto sm:top-4 sm:left-6 z-10 flex flex-col items-start gap-1.5 max-w-md">
+          {/* Hand-Illustrated Top-Left Stage & Album Badge (Zero backdrop-filter, compact on mobile) */}
+          <div className="pointer-events-auto w-full sketch-panel px-2.5 py-1.5 sm:px-4 sm:py-3 rounded flex items-center gap-2.5 sm:gap-3.5">
+            {activeSong && (
+              <img
+                src={albumCoverMap[activeSong.album] || getAlbumCoverDataUrl(activeSong.album)}
+                alt={`Tapa ilustrada de ${activeSong.album}`}
+                referrerPolicy="no-referrer"
+                className="w-10 h-10 sm:w-14 sm:h-14 rounded border border-[#544034] object-cover shrink-0 pointer-events-none"
+              />
+            )}
+            <div className="min-w-0 flex-1">
+              <div className="text-[10px] sm:text-xs text-[#a89984] flex items-center gap-1.5 sm:gap-2 font-mono tabular-nums">
+                <span className="truncate">{SITE_COPY.stageBadge.locationLabel}</span>
+                <span aria-hidden="true">·</span>
+                <span className="shrink-0">
+                  {setlist.length}/36 {SITE_COPY.stageBadge.songsCounterUnit}
+                </span>
+                <span aria-hidden="true" className="hidden xs:inline">·</span>
+                <span className="hidden xs:inline shrink-0">{scoreResult.totalDurationFormatted}</span>
+              </div>
+              <p className="mt-0.5 text-xs sm:text-base font-rock tracking-wide text-[#f5efe2] truncate">
+                {scoreResult.rankTitle}
+              </p>
+              <div className="mt-0.5 sm:mt-1 flex items-center gap-1.5 overflow-x-auto">
+                <button
+                  onClick={() => {
+                    setShowWelcomeGreeting(false);
+                    setOnboardingOpen(true);
+                  }}
+                  className="px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold bg-[#241b17] hover:bg-[#332721] text-[#f5efe2] border border-[#544034] rounded cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                >
+                  {SITE_COPY.stageBadge.howToPlayButton}
+                </button>
+                <a
+                  href={NECOCHEA_TICKETS_OFFICIAL_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Sacar Entradas Oficiales para La Renga en Necochea (Arte Infernal)"
+                  className="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold bg-[#b91c1c] hover:bg-[#dc2626] text-white border border-[#f59e0b]/50 rounded flex items-center gap-1 whitespace-nowrap shrink-0"
+                >
+                  <Ticket className="w-3 h-3" />
+                  <span>Entradas Necochea ↗</span>
+                </a>
+              </div>
             </div>
           </div>
-        )}
 
-        {/* Hand-Illustrated Top-Left Stage & Album Badge (Zero backdrop-filter, compact on mobile) */}
-        <div className="absolute top-2 left-2.5 right-2.5 sm:right-auto sm:top-4 sm:left-6 z-10 max-w-md sketch-panel px-2.5 py-1.5 sm:px-4 sm:py-3 rounded flex items-center gap-2.5 sm:gap-3.5">
-          {activeSong && (
-            <img
-              src={albumCoverMap[activeSong.album] || getAlbumCoverDataUrl(activeSong.album)}
-              alt={`Tapa ilustrada de ${activeSong.album}`}
-              referrerPolicy="no-referrer"
-              className="w-10 h-10 sm:w-14 sm:h-14 rounded border border-[#544034] object-cover shrink-0 pointer-events-none"
-            />
-          )}
-          <div className="min-w-0 flex-1">
-            <div className="text-[10px] sm:text-xs text-[#a89984] flex items-center gap-1.5 sm:gap-2 font-mono tabular-nums">
-              <span className="truncate">{SITE_COPY.stageBadge.locationLabel}</span>
-              <span aria-hidden="true">·</span>
-              <span className="shrink-0">
-                {setlist.length}/36 {SITE_COPY.stageBadge.songsCounterUnit}
+          {/* Subtle Mouse Navigation HUD (Desktop only, non-blocking pointer-events-none, zero backdrop-filter) */}
+          <div
+            aria-label="Controles del mouse para recorrer el escenario 3D"
+            className="hidden md:inline-flex items-center gap-2.5 px-2.5 py-1 rounded bg-[#120e0c]/75 border border-[#3a2c24]/75 text-[11px] text-[#c5b8a5] opacity-85"
+          >
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <svg
+                width="12"
+                height="15"
+                viewBox="0 0 12 15"
+                fill="none"
+                aria-hidden="true"
+                className="shrink-0"
+              >
+                <rect x="1" y="1" width="10" height="13" rx="5" stroke="#a89984" strokeWidth="1.2" />
+                <path d="M1.5 6V5.5C1.5 3.1 3.3 1.5 5.6 1.5H6V6H1.5Z" fill="#f59e0b" />
+                <line x1="6" y1="1.2" x2="6" y2="6.2" stroke="#a89984" strokeWidth="1" />
+                <line x1="1.2" y1="6.2" x2="10.8" y2="6.2" stroke="#a89984" strokeWidth="1" />
+              </svg>
+              <span>
+                <strong className="font-semibold text-[#efe8d8]">Izq:</strong> Girar
               </span>
-              <span aria-hidden="true" className="hidden xs:inline">·</span>
-              <span className="hidden xs:inline shrink-0">{scoreResult.totalDurationFormatted}</span>
-            </div>
-            <p className="mt-0.5 text-xs sm:text-base font-rock tracking-wide text-[#f5efe2] truncate">
-              {scoreResult.rankTitle}
-            </p>
-            <div className="mt-0.5 sm:mt-1 flex items-center gap-1.5 overflow-x-auto">
-              <button
-                onClick={() => {
-                  setShowWelcomeGreeting(false);
-                  setOnboardingOpen(true);
-                }}
-                className="px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold bg-[#241b17] hover:bg-[#332721] text-[#f5efe2] border border-[#544034] rounded cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+            </span>
+
+            <span aria-hidden="true" className="text-[#5c4a3d]">·</span>
+
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <svg
+                width="12"
+                height="15"
+                viewBox="0 0 12 15"
+                fill="none"
+                aria-hidden="true"
+                className="shrink-0"
               >
-                {SITE_COPY.stageBadge.howToPlayButton}
-              </button>
-              <a
-                href={NECOCHEA_TICKETS_OFFICIAL_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Sacar Entradas Oficiales para La Renga en Necochea (Arte Infernal)"
-                className="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold bg-[#b91c1c] hover:bg-[#dc2626] text-white border border-[#f59e0b]/50 rounded flex items-center gap-1 whitespace-nowrap shrink-0"
+                <rect x="1" y="1" width="10" height="13" rx="5" stroke="#a89984" strokeWidth="1.2" />
+                <path d="M6 1.5H6.4C8.7 1.5 10.5 3.1 10.5 5.5V6H6V1.5Z" fill="#f59e0b" />
+                <line x1="6" y1="1.2" x2="6" y2="6.2" stroke="#a89984" strokeWidth="1" />
+                <line x1="1.2" y1="6.2" x2="10.8" y2="6.2" stroke="#a89984" strokeWidth="1" />
+              </svg>
+              <span>
+                <strong className="font-semibold text-[#efe8d8]">Der:</strong> Mover
+              </span>
+            </span>
+
+            <span aria-hidden="true" className="text-[#5c4a3d]">·</span>
+
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <svg
+                width="12"
+                height="15"
+                viewBox="0 0 12 15"
+                fill="none"
+                aria-hidden="true"
+                className="shrink-0"
               >
-                <Ticket className="w-3 h-3" />
-                <span>Entradas Necochea ↗</span>
-              </a>
-            </div>
+                <rect x="1" y="1" width="10" height="13" rx="5" stroke="#a89984" strokeWidth="1.2" />
+                <line x1="1.2" y1="6.2" x2="10.8" y2="6.2" stroke="#a89984" strokeWidth="1" />
+                <rect x="4.9" y="2.6" width="2.2" height="4.2" rx="1.1" fill="#f59e0b" />
+              </svg>
+              <span>
+                <strong className="font-semibold text-[#efe8d8]">Ruedita:</strong> Zoom
+              </span>
+            </span>
           </div>
+
+          {/* Incoming Friend Shared Setlist Banner (?banquete=...) */}
+          {sharedFriendBanquete && (
+            <div className="pointer-events-auto w-full sketch-panel p-3 sm:p-3.5 rounded border-2 border-[#f59e0b] space-y-2 mt-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-mono font-bold text-[#f59e0b]">
+                  🔥 LISTA COMPARTIDA POR UN AMIGO
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSharedFriendBanquete(null)}
+                  className="text-xs text-[#a89984] hover:text-white cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <p className="text-xs text-[#f5efe2]">
+                <strong className="text-[#fbbf24]">{sharedFriendBanquete.author}</strong> compartió su Banquete{' '}
+                <strong>&ldquo;{sharedFriendBanquete.title}&rdquo;</strong> ({sharedFriendBanquete.score.toLocaleString('es-AR')} pts ·{' '}
+                {sharedFriendBanquete.songIds.length} temas).
+              </p>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleLoadPreset(sharedFriendBanquete.songIds);
+                    setSharedFriendBanquete(null);
+                  }}
+                  className="px-3 py-1.5 text-xs font-bold bg-[#b91c1c] hover:bg-[#dc2626] text-white rounded cursor-pointer"
+                >
+                  Cargar y Escuchar su Lista
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* CLEAN BOTTOM STAGE DOCK (Only 3D Stage Controls: Progress, Cameras, Stage Effects & Agitar) */}

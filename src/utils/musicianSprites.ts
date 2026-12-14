@@ -32,6 +32,7 @@ export const ASSET_FANS_03 = '/assets/aistudio/fans03_c1fd80af.png';
 export const ASSET_FANS_04 = '/assets/aistudio/fans04_73351a61.png';
 export const ASSET_BANDERAS_PALO = '/assets/aistudio/banderas_de_palo_01_ae48a44a.jpeg';
 export const ASSET_BANDERAS_PALO_02 = '/assets/aistudio/Gemini_Generated_Image_inbccbinbccbinbc_30bd9821.jpeg';
+export const ASSET_GARDELITOS_LOGO = '/assets/aistudio/image_76ee6e81.png';
 export const ASSET_LUNA = '/assets/aistudio/Luna_623e8d94.png';
 export const ASSET_MOTOS = '/assets/aistudio/Gemini_Generated_Image_ffaxx9ffaxx9ffax_6e1aff8c.jpeg';
 
@@ -98,6 +99,8 @@ function extractWhiteBgCutoutTexture(
     clearLowerWhiteGaps?: boolean;
     lowerGapYThreshold?: number;
     maskOutBoxes?: { x0: number; y0: number; x1: number; y1: number }[];
+    keepMainComponentOnly?: boolean;
+    trimAndGround?: boolean;
   } = {}
 ): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
@@ -107,19 +110,36 @@ function extractWhiteBgCutoutTexture(
 
   const sx = Math.floor(crop.x0 * img.width);
   const sy = Math.floor(crop.y0 * img.height);
-  const sw = Math.floor((crop.x1 - crop.x0) * img.width);
-  const sh = Math.floor((crop.y1 - crop.y0) * img.height);
+  const sw = Math.max(1, Math.floor((crop.x1 - crop.x0) * img.width));
+  const sh = Math.max(1, Math.floor((crop.y1 - crop.y0) * img.height));
 
   const pad = 6;
   ctx.clearRect(0, 0, outW, outH);
-  ctx.drawImage(img, sx, sy, sw, sh, pad, pad, outW - pad * 2, outH - pad * 2);
+
+  let drawX = pad;
+  let drawY = pad;
+  let drawW = outW - pad * 2;
+  let drawH = outH - pad * 2;
+
+  if (options.trimAndGround) {
+    // Draw at true source aspect ratio so characters are never stretched before trimming
+    const availW = outW - pad * 2;
+    const availH = outH - pad * 2;
+    const fitScale = Math.min(availW / sw, availH / sh);
+    drawW = Math.max(1, Math.round(sw * fitScale));
+    drawH = Math.max(1, Math.round(sh * fitScale));
+    drawX = Math.round((outW - drawW) / 2);
+    drawY = Math.round((outH - drawH) / 2);
+  }
+
+  ctx.drawImage(img, sx, sy, sw, sh, drawX, drawY, drawW, drawH);
 
   if (options.maskOutBoxes) {
     for (const box of options.maskOutBoxes) {
-      const bx = Math.floor(box.x0 * outW);
-      const by = Math.floor(box.y0 * outH);
-      const bw = Math.ceil((box.x1 - box.x0) * outW);
-      const bh = Math.ceil((box.y1 - box.y0) * outH);
+      const bx = Math.floor(drawX + box.x0 * drawW);
+      const by = Math.floor(drawY + box.y0 * drawH);
+      const bw = Math.ceil((box.x1 - box.x0) * drawW);
+      const bh = Math.ceil((box.y1 - box.y0) * drawH);
       ctx.clearRect(bx, by, bw, bh);
     }
   }
@@ -245,7 +265,177 @@ function extractWhiteBgCutoutTexture(
     }
   }
 
+  // Connected-component island filter: strips ALL disconnected neighbor fragments
+  // (floating hands, wine boxes, sneaker tips, stray hair, floor sketch marks) from sprite-sheet crops!
+  if (options.keepMainComponentOnly) {
+    const compId = new Int32Array(total);
+    const compArea: number[] = [0];
+    const compScore: number[] = [0];
+    const compTouchesEdge: boolean[] = [false];
+    const compMinX: number[] = [0];
+    const compMaxX: number[] = [0];
+    const compMinY: number[] = [0];
+    const compMaxY: number[] = [0];
+    let currentComp = 0;
+
+    const edgeLeft = drawX + 5;
+    const edgeRight = drawX + drawW - 6;
+    const edgeTop = drawY + 5;
+    const edgeBottom = drawY + drawH - 6;
+    const cx = drawX + drawW * 0.5;
+    const cy = drawY + drawH * 0.5;
+    const halfW = Math.max(1, drawW * 0.5);
+    const halfH = Math.max(1, drawH * 0.5);
+
+    for (let startP = 0; startP < total; startP++) {
+      if (compId[startP] !== 0 || data[startP * 4 + 3] < 24) continue;
+      currentComp++;
+      let area = 0;
+      let score = 0;
+      let touchesEdge = false;
+      let minX = outW;
+      let maxX = 0;
+      let minY = outH;
+      let maxY = 0;
+
+      let qh = 0;
+      let qt = 0;
+      compId[startP] = currentComp;
+      queue[qt++] = startP;
+
+      while (qh < qt) {
+        const p = queue[qh++];
+        const x = p % outW;
+        const y = (p - x) / outW;
+        area++;
+
+        const dxN = (x - cx) / halfW;
+        const dyN = (y - cy) / halfH;
+        const centerWeight = Math.max(0.12, 1.3 - (dxN * dxN + dyN * dyN) * 0.65);
+        score += centerWeight;
+
+        if (x <= edgeLeft || x >= edgeRight || y <= edgeTop || y >= edgeBottom) {
+          touchesEdge = true;
+        }
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+
+        // 8-connected flood-fill so diagonal ink outlines stay intact
+        for (let oy = -1; oy <= 1; oy++) {
+          const ny = y + oy;
+          if (ny < 0 || ny >= outH) continue;
+          const rowOff = ny * outW;
+          for (let ox = -1; ox <= 1; ox++) {
+            if (ox === 0 && oy === 0) continue;
+            const nx = x + ox;
+            if (nx < 0 || nx >= outW) continue;
+            const np = rowOff + nx;
+            if (compId[np] === 0 && data[np * 4 + 3] >= 24) {
+              compId[np] = currentComp;
+              queue[qt++] = np;
+            }
+          }
+        }
+      }
+
+      compArea.push(area);
+      compScore.push(score);
+      compTouchesEdge.push(touchesEdge);
+      compMinX.push(minX);
+      compMaxX.push(maxX);
+      compMinY.push(minY);
+      compMaxY.push(maxY);
+    }
+
+    if (currentComp >= 1) {
+      let mainComp = 1;
+      let bestScore = -1;
+      for (let c = 1; c <= currentComp; c++) {
+        if (compScore[c] > bestScore) {
+          bestScore = compScore[c];
+          mainComp = c;
+        }
+      }
+
+      const keepComp = new Uint8Array(currentComp + 1);
+      keepComp[mainComp] = 1;
+      const mMinX = compMinX[mainComp];
+      const mMaxX = compMaxX[mainComp];
+      const mMinY = compMinY[mainComp];
+      const mMaxY = compMaxY[mainComp];
+      const mHeight = Math.max(1, mMaxY - mMinY);
+
+      for (let c = 1; c <= currentComp; c++) {
+        if (c === mainComp) continue;
+        // Any disconnected piece touching the crop border is guaranteed to be an adjacent sprite
+        if (compTouchesEdge[c]) continue;
+        // Preserve only tiny upper-body floating details (like a lighter flame tip) close to the character
+        const isInsideHoriz = compMinX[c] >= mMinX - 8 && compMaxX[c] <= mMaxX + 8;
+        const isNearUpper = compMaxY[c] <= mMaxY - mHeight * 0.18 && compMinY[c] >= mMinY - 18;
+        const isSmallDetail = compArea[c] < compArea[mainComp] * 0.035;
+        if (isInsideHoriz && isNearUpper && isSmallDetail) {
+          keepComp[c] = 1;
+        }
+      }
+
+      for (let p = 0; p < total; p++) {
+        const c = compId[p];
+        if (c !== 0 && keepComp[c] === 0) {
+          data[p * 4 + 3] = 0;
+        }
+      }
+    }
+  }
+
   ctx.putImageData(imgData, 0, 0);
+
+  if (options.trimAndGround) {
+    // Tightly frame the cleaned character and ground its feet at the bottom edge with zero stretching
+    let tMinX = outW;
+    let tMaxX = -1;
+    let tMinY = outH;
+    let tMaxY = -1;
+    for (let y = 0; y < outH; y++) {
+      const rowOff = y * outW;
+      for (let x = 0; x < outW; x++) {
+        if (data[(rowOff + x) * 4 + 3] >= 24) {
+          if (x < tMinX) tMinX = x;
+          if (x > tMaxX) tMaxX = x;
+          if (y < tMinY) tMinY = y;
+          if (y > tMaxY) tMaxY = y;
+        }
+      }
+    }
+
+    if (tMaxX > tMinX && tMaxY > tMinY) {
+      const trimW = tMaxX - tMinX + 1;
+      const trimH = tMaxY - tMinY + 1;
+      const finalCanvas = document.createElement('canvas');
+      finalCanvas.width = outW;
+      finalCanvas.height = outH;
+      const fCtx = finalCanvas.getContext('2d')!;
+      fCtx.clearRect(0, 0, outW, outH);
+
+      const finalPad = 6;
+      const availW = outW - finalPad * 2;
+      const availH = outH - finalPad * 2;
+      const scale = Math.min(availW / trimW, availH / trimH);
+      const destW = Math.round(trimW * scale);
+      const destH = Math.round(trimH * scale);
+      const destX = Math.round((outW - destW) / 2);
+      const destY = outH - finalPad - destH; // Feet planted flush on the ground!
+
+      fCtx.drawImage(canvas, tMinX, tMinY, trimW, trimH, destX, destY, destW, destH);
+
+      const texture = new THREE.CanvasTexture(finalCanvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = maxAnisotropy;
+      texture.needsUpdate = true;
+      return texture;
+    }
+  }
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -404,6 +594,244 @@ function extractCheckerboardCutoutTexture(
   texture.anisotropy = maxAnisotropy;
   texture.needsUpdate = true;
   return texture;
+}
+
+/**
+ * Extracts the Los Gardelitos pole flag from banderas_de_palo_01_ae48a44a.jpeg,
+ * keeps its exact wooden pole, ties, jagged silhouette, and outer ink border,
+ * cleans out the old Carlos Gardel portrait + text from the cloth interior,
+ * and stamps the real Los Gardelitos logo (/assets/aistudio/image_76ee6e81.png)
+ * in matching hand-drawn black ink onto the weathered white cloth.
+ */
+function extractGardelitosFlagTexture(
+  sheetImg: HTMLImageElement,
+  crop: { x0: number; y0: number; x1: number; y1: number },
+  logoImg: HTMLImageElement,
+  maxAnisotropy: number,
+  outW = 460,
+  outH = 580
+): THREE.CanvasTexture {
+  const baseTex = extractCheckerboardCutoutTexture(
+    sheetImg,
+    crop,
+    maxAnisotropy,
+    outW,
+    outH
+  );
+  const canvas = baseTex.image as HTMLCanvasElement;
+  const ctx = canvas.getContext('2d')!;
+  const imgData = ctx.getImageData(0, 0, outW, outH);
+  const data = imgData.data;
+
+  // 1. Measure the wooden pole's right edge (using bright cloth samples in top/bottom halves)
+  //    and the rightmost opaque cloth edge per row so edge letters ("G", "S") are 100% erased.
+  const upperLeftSamples: number[] = [];
+  const lowerLeftSamples: number[] = [];
+  const rowOpaqueRight = new Int32Array(outH).fill(-1);
+  let clothMinY = outH;
+  let clothMaxY = 0;
+
+  for (let y = 0; y < Math.floor(outH * 0.86); y++) {
+    let firstBrightX = -1;
+    let lastOpaqueX = -1;
+    for (let x = Math.floor(outW * 0.11); x < outW; x++) {
+      const idx4 = (y * outW + x) * 4;
+      if (data[idx4 + 3] < 200) continue;
+      lastOpaqueX = x;
+      if (firstBrightX === -1) {
+        const r = data[idx4];
+        const g = data[idx4 + 1];
+        const b = data[idx4 + 2];
+        // Bright neutral off-white cloth (excludes warm brown pole & dark ink)
+        if (r > 152 && g > 152 && b > 152 && Math.abs(r - b) < 18) {
+          firstBrightX = x;
+        }
+      }
+    }
+    if (firstBrightX !== -1 && lastOpaqueX - firstBrightX > outW * 0.25) {
+      rowOpaqueRight[y] = lastOpaqueX;
+      if (y < clothMinY) clothMinY = y;
+      if (y > clothMaxY) clothMaxY = y;
+      if (y < outH * 0.42) {
+        upperLeftSamples.push(firstBrightX);
+      } else if (y > outH * 0.48 && y < outH * 0.78) {
+        lowerLeftSamples.push(firstBrightX);
+      }
+    }
+  }
+
+  if (clothMinY >= clothMaxY) {
+    clothMinY = Math.floor(outH * 0.08);
+    clothMaxY = Math.floor(outH * 0.78);
+  }
+
+  const percentile = (arr: number[], p: number, fallback: number) => {
+    if (arr.length === 0) return fallback;
+    const sorted = [...arr].sort((a, b) => a - b);
+    return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))];
+  };
+  // 20th percentile gives the clean left cloth edge without being pushed inward by letters or folds
+  const topPoleRightX = percentile(upperLeftSamples, 0.2, Math.floor(outW * 0.16));
+  const botPoleRightX = percentile(lowerLeftSamples, 0.2, Math.floor(outW * 0.22));
+  const topAnchorY = clothMinY + (clothMaxY - clothMinY) * 0.22;
+  const botAnchorY = clothMinY + (clothMaxY - clothMinY) * 0.78;
+  const poleSlope = (botPoleRightX - topPoleRightX) / Math.max(1, botAnchorY - topAnchorY);
+
+  // 2. Build a 5px erosion mask away from transparent pixels so the outer black ink outline stays 100% intact
+  const ERODE = 5;
+  const isInsideOutline = new Uint8Array(outW * outH);
+  for (let y = ERODE; y < outH - ERODE; y++) {
+    for (let x = ERODE; x < outW - ERODE; x++) {
+      const p = y * outW + x;
+      if (data[p * 4 + 3] < 220) continue;
+      let safe = true;
+      for (let dy = -ERODE; dy <= ERODE && safe; dy += 2) {
+        for (let dx = -ERODE; dx <= ERODE; dx += 2) {
+          if (dx * dx + dy * dy > ERODE * ERODE) continue;
+          if (data[((y + dy) * outW + (x + dx)) * 4 + 3] < 180) {
+            safe = false;
+            break;
+          }
+        }
+      }
+      if (safe) isInsideOutline[p] = 1;
+    }
+  }
+
+  // 3. Clean the cloth interior with weathered off-white rock-flag fabric + soft fold shading
+  let innerMinX = outW;
+  let innerMaxX = 0;
+  let centerTopY = outH;
+  let centerBotY = 0;
+
+  for (let y = clothMinY + 2; y <= clothMaxY - 2; y++) {
+    const rxOpaque = rowOpaqueRight[y];
+    if (rxOpaque === -1) continue;
+
+    const lx = Math.round(topPoleRightX + (y - topAnchorY) * poleSlope);
+    const xStart = lx + 2;
+    const xEnd = rxOpaque - 6;
+    if (xEnd <= xStart) continue;
+
+    const vNorm = (y - clothMinY) / Math.max(1, clothMaxY - clothMinY);
+    const centerSpanLeft = lx + (xEnd - lx) * 0.22;
+    const centerSpanRight = lx + (xEnd - lx) * 0.78;
+
+    for (let x = xStart; x <= xEnd; x++) {
+      const p = y * outW + x;
+      if (!isInsideOutline[p]) continue;
+
+      if (x < innerMinX) innerMinX = x;
+      if (x > innerMaxX) innerMaxX = x;
+      if (x >= centerSpanLeft && x <= centerSpanRight) {
+        if (y < centerTopY) centerTopY = y;
+        if (y > centerBotY) centerBotY = y;
+      }
+
+      const uNorm = (x - lx) / Math.max(1, xEnd - lx);
+      // Soft cloth folds radiating subtly from top-left knot & gentle vertical sag
+      const foldWave =
+        Math.sin(uNorm * 7.5 - vNorm * 3.2) * 7 +
+        Math.cos(vNorm * 6.0 + uNorm * 2.4) * 5;
+      // Subtle weathered vignette toward bottom and corners
+      const edgeShade =
+        (uNorm - 0.5) * (uNorm - 0.5) * -28 +
+        vNorm * -18;
+      // Fine deterministic fabric grain
+      const grain = (((x * 374761393 + y * 668265263) ^ (x * y)) & 15) - 7;
+
+      const baseTone = THREE.MathUtils.clamp(
+        214 + foldWave + edgeShade + grain * 0.45,
+        162,
+        228
+      );
+
+      // Soft 4px feather at the very rim of the painted interior so it blends invisibly into the cloth border
+      const edgeDist = Math.min(x - xStart, xEnd - x, y - (clothMinY + 2), (clothMaxY - 2) - y);
+      const blend = THREE.MathUtils.clamp(edgeDist / 4, 0.35, 1);
+
+      const idx4 = p * 4;
+      const targetR = baseTone + 2;
+      const targetG = baseTone;
+      const targetB = baseTone - 5;
+      data[idx4] = Math.round(data[idx4] * (1 - blend) + targetR * blend);
+      data[idx4 + 1] = Math.round(data[idx4 + 1] * (1 - blend) + targetG * blend);
+      data[idx4 + 2] = Math.round(data[idx4 + 2] * (1 - blend) + targetB * blend);
+    }
+  }
+
+  ctx.putImageData(imgData, 0, 0);
+
+  // 4. Convert the uploaded white-on-black Los Gardelitos icon into crisp, tightly-cropped black ink
+  const logoCanvas = document.createElement('canvas');
+  logoCanvas.width = logoImg.width;
+  logoCanvas.height = logoImg.height;
+  const lCtx = logoCanvas.getContext('2d')!;
+  lCtx.drawImage(logoImg, 0, 0);
+  const lImgData = lCtx.getImageData(0, 0, logoCanvas.width, logoCanvas.height);
+  const lData = lImgData.data;
+
+  let lMinX = logoCanvas.width;
+  let lMaxX = 0;
+  let lMinY = logoCanvas.height;
+  let lMaxY = 0;
+
+  for (let y = 0; y < logoCanvas.height; y++) {
+    for (let x = 0; x < logoCanvas.width; x++) {
+      const idx4 = (y * logoCanvas.width + x) * 4;
+      const lum = (lData[idx4] + lData[idx4 + 1] + lData[idx4 + 2]) / 3;
+      const normAlpha = THREE.MathUtils.clamp((lum - 36) / (196 - 36), 0, 1);
+      const inkAlpha = normAlpha > 0 ? Math.pow(normAlpha, 0.82) : 0;
+
+      if (inkAlpha > 0.15) {
+        if (x < lMinX) lMinX = x;
+        if (x > lMaxX) lMaxX = x;
+        if (y < lMinY) lMinY = y;
+        if (y > lMaxY) lMaxY = y;
+      }
+
+      // Rich hand-drawn rock-flag charcoal black ink
+      lData[idx4] = 20;
+      lData[idx4 + 1] = 18;
+      lData[idx4 + 2] = 17;
+      lData[idx4 + 3] = Math.round(inkAlpha * 255);
+    }
+  }
+  lCtx.putImageData(lImgData, 0, 0);
+
+  // 5. Stamp the tightly-cropped Los Gardelitos logo centered strictly inside the visible cloth span
+  const lCropW = Math.max(1, lMaxX - lMinX + 1);
+  const lCropH = Math.max(1, lMaxY - lMinY + 1);
+
+  if (innerMaxX > innerMinX && centerBotY > centerTopY) {
+    const availW = (innerMaxX - innerMinX) * 0.84;
+    const availH = (centerBotY - centerTopY) * 0.84;
+    const scale = Math.min(availW / lCropW, availH / lCropH);
+    const drawW = lCropW * scale;
+    const drawH = lCropH * scale;
+    const cx = (innerMinX + innerMaxX) * 0.5 + 4;
+    const cy = (centerTopY + centerBotY) * 0.5 + 2;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-0.02);
+    ctx.globalAlpha = 0.94;
+    ctx.drawImage(
+      logoCanvas,
+      lMinX,
+      lMinY,
+      lCropW,
+      lCropH,
+      -drawW * 0.5,
+      -drawH * 0.5,
+      drawW,
+      drawH
+    );
+    ctx.restore();
+  }
+
+  baseTex.needsUpdate = true;
+  return baseTex;
 }
 
 export async function loadBandCutoutTextures(
@@ -734,46 +1162,201 @@ export async function loadFanCutoutTextures(
     loadImage(ASSET_FANS_04),
   ]);
 
-  const opts = { clearLowerWhiteGaps: true, lowerGapYThreshold: 0.62 };
+  const cleanFanOpts = {
+    clearLowerWhiteGaps: true,
+    lowerGapYThreshold: 0.56,
+    keepMainComponentOnly: true,
+    trimAndGround: true,
+  };
 
   return [
     // 0: Clean Single-Character PNG: Pibe a caballito revoleando la remera (caballito_1c79ac64.png)
-    extractWhiteBgCutoutTexture(caballitoImg, { x0: 0.0, y0: 0.0, x1: 1.0, y1: 1.0 }, maxAnisotropy, 440, 680, opts),
-    // 1..4 from fans01_1e63d578.png
-    extractWhiteBgCutoutTexture(fans01Img, { x0: 0.232, y0: 0.20,  x1: 0.388, y1: 0.955 }, maxAnisotropy, 360, 560, opts),
-    extractWhiteBgCutoutTexture(fans01Img, { x0: 0.388, y0: 0.055, x1: 0.582, y1: 0.955 }, maxAnisotropy, 400, 600, opts),
-    extractWhiteBgCutoutTexture(fans01Img, { x0: 0.582, y0: 0.14,  x1: 0.778, y1: 0.92  }, maxAnisotropy, 400, 580, opts),
-    extractWhiteBgCutoutTexture(fans01Img, { x0: 0.778, y0: 0.11,  x1: 0.975, y1: 0.95  }, maxAnisotropy, 400, 580, opts),
+    extractWhiteBgCutoutTexture(
+      caballitoImg,
+      { x0: 0.0, y0: 0.0, x1: 1.0, y1: 1.0 },
+      maxAnisotropy,
+      440,
+      680,
+      cleanFanOpts
+    ),
+    // Sheet 1 (fans01_1e63d578.png) — Indices 1..4 (generous bounds + connected-component island cleanup)
+    // 1: Chica con sweater rayado aplaudiendo
+    extractWhiteBgCutoutTexture(
+      fans01Img,
+      { x0: 0.215, y0: 0.218, x1: 0.395, y1: 0.962 },
+      maxAnisotropy,
+      400,
+      580,
+      cleanFanOpts
+    ),
+    // 2: Pibe barbudo levantando el Tetra Vino completo (x1 = 0.618 so the full wine carton is kept!)
+    extractWhiteBgCutoutTexture(
+      fans01Img,
+      { x0: 0.382, y0: 0.055, x1: 0.618, y1: 0.962 },
+      maxAnisotropy,
+      420,
+      600,
+      cleanFanOpts
+    ),
+    // 3: Pibe saltando con pelos parados y pañuelo (wine carton & lighter hand auto-stripped by island filter!)
+    extractWhiteBgCutoutTexture(
+      fans01Img,
+      { x0: 0.562, y0: 0.155, x1: 0.788, y1: 0.928 },
+      maxAnisotropy,
+      420,
+      580,
+      cleanFanOpts
+    ),
+    // 4: Chica con mochila y encendedor encendido
+    extractWhiteBgCutoutTexture(
+      fans01Img,
+      { x0: 0.766, y0: 0.115, x1: 0.978, y1: 0.958 },
+      maxAnisotropy,
+      400,
+      580,
+      cleanFanOpts
+    ),
 
     // Sheet 2 (fans02_e6c03a26.png) — Indices 5..9
-    extractWhiteBgCutoutTexture(fans02Img, { x0: 0.035, y0: 0.035, x1: 0.235, y1: 0.965 }, maxAnisotropy, 400, 600, opts),
-    extractWhiteBgCutoutTexture(fans02Img, { x0: 0.235, y0: 0.08,  x1: 0.405, y1: 0.96  }, maxAnisotropy, 380, 580, opts),
-    extractWhiteBgCutoutTexture(fans02Img, { x0: 0.405, y0: 0.09,  x1: 0.575, y1: 0.965 }, maxAnisotropy, 380, 580, opts),
-    extractWhiteBgCutoutTexture(fans02Img, { x0: 0.575, y0: 0.12,  x1: 0.782, y1: 0.965 }, maxAnisotropy, 420, 580, opts),
-    extractWhiteBgCutoutTexture(fans02Img, { x0: 0.782, y0: 0.08,  x1: 0.975, y1: 0.86  }, maxAnisotropy, 400, 560, opts),
+    // 5: Pibe con buzo y puño en alto (x1 = 0.266 keeps his entire sneaker tip!)
+    extractWhiteBgCutoutTexture(
+      fans02Img,
+      { x0: 0.032, y0: 0.035, x1: 0.266, y1: 0.970 },
+      maxAnisotropy,
+      420,
+      600,
+      cleanFanOpts
+    ),
+    // 6: Chica remera "ROCK" aplaudiendo con mitones (neighbor's sneaker tip at bottom-left 100% stripped!)
+    extractWhiteBgCutoutTexture(
+      fans02Img,
+      { x0: 0.232, y0: 0.085, x1: 0.412, y1: 0.968 },
+      maxAnisotropy,
+      400,
+      580,
+      cleanFanOpts
+    ),
+    // 7: Pibe riendo con pañuelo
+    extractWhiteBgCutoutTexture(
+      fans02Img,
+      { x0: 0.398, y0: 0.090, x1: 0.585, y1: 0.970 },
+      maxAnisotropy,
+      400,
+      580,
+      cleanFanOpts
+    ),
+    // 8: Chica "CALLEJEROS" sosteniendo trapo
+    extractWhiteBgCutoutTexture(
+      fans02Img,
+      { x0: 0.574, y0: 0.120, x1: 0.790, y1: 0.970 },
+      maxAnisotropy,
+      420,
+      580,
+      cleanFanOpts
+    ),
+    // 9: Pibe saltando a la derecha
+    extractWhiteBgCutoutTexture(
+      fans02Img,
+      { x0: 0.778, y0: 0.080, x1: 0.975, y1: 0.865 },
+      maxAnisotropy,
+      400,
+      560,
+      cleanFanOpts
+    ),
 
     // Sheet 3 (fans03_c1fd80af.png) — Indices 10..14
-    extractWhiteBgCutoutTexture(fans03Img, { x0: 0.025, y0: 0.04,  x1: 0.242, y1: 0.965 }, maxAnisotropy, 420, 600, opts),
-    extractWhiteBgCutoutTexture(fans03Img, { x0: 0.242, y0: 0.07,  x1: 0.398, y1: 0.96  }, maxAnisotropy, 360, 580, opts),
-    extractWhiteBgCutoutTexture(fans03Img, { x0: 0.398, y0: 0.06,  x1: 0.572, y1: 0.96  }, maxAnisotropy, 380, 580, opts),
-    extractWhiteBgCutoutTexture(fans03Img, { x0: 0.572, y0: 0.09,  x1: 0.775, y1: 0.96  }, maxAnisotropy, 400, 580, opts),
-    extractWhiteBgCutoutTexture(fans03Img, { x0: 0.775, y0: 0.11,  x1: 0.98,  y1: 0.96  }, maxAnisotropy, 400, 580, opts),
+    // 10: Pibe "LOS REDONDAS" (x1 = 0.258 keeps full sneaker tip!)
+    extractWhiteBgCutoutTexture(
+      fans03Img,
+      { x0: 0.025, y0: 0.040, x1: 0.258, y1: 0.970 },
+      maxAnisotropy,
+      420,
+      600,
+      cleanFanOpts
+    ),
+    // 11: Chica "CALLEJEROS" brazos arriba
+    extractWhiteBgCutoutTexture(
+      fans03Img,
+      { x0: 0.230, y0: 0.070, x1: 0.402, y1: 0.965 },
+      maxAnisotropy,
+      380,
+      580,
+      cleanFanOpts
+    ),
+    // 12: Rockero con vincha y micrófono
+    extractWhiteBgCutoutTexture(
+      fans03Img,
+      { x0: 0.394, y0: 0.060, x1: 0.576, y1: 0.965 },
+      maxAnisotropy,
+      400,
+      580,
+      cleanFanOpts
+    ),
+    // 13: Pibe cantando con vaso
+    extractWhiteBgCutoutTexture(
+      fans03Img,
+      { x0: 0.570, y0: 0.090, x1: 0.782, y1: 0.965 },
+      maxAnisotropy,
+      400,
+      580,
+      cleanFanOpts
+    ),
+    // 14: Chica "ROCK" agitando
+    extractWhiteBgCutoutTexture(
+      fans03Img,
+      { x0: 0.775, y0: 0.115, x1: 0.985, y1: 0.965 },
+      maxAnisotropy,
+      400,
+      580,
+      cleanFanOpts
+    ),
 
     // Sheet 4 (fans04_73351a61.png) — Indices 15..19
-    extractWhiteBgCutoutTexture(fans04Img, { x0: 0.02,  y0: 0.04,  x1: 0.215, y1: 0.62  }, maxAnisotropy, 400, 580, opts),
-    extractWhiteBgCutoutTexture(fans04Img, { x0: 0.218, y0: 0.05,  x1: 0.462, y1: 0.99  }, maxAnisotropy, 440, 660, {
-      ...opts,
-      maskOutBoxes: [{ x0: 0.80, y0: 0.23, x1: 1.0, y1: 0.65 }],
-    }),
-    extractWhiteBgCutoutTexture(fans04Img, { x0: 0.422, y0: 0.135, x1: 0.630, y1: 0.635 }, maxAnisotropy, 420, 560, {
-      ...opts,
-      maskOutBoxes: [{ x0: 0.0, y0: 0.0, x1: 0.22, y1: 0.22 }],
-    }),
-    extractWhiteBgCutoutTexture(fans04Img, { x0: 0.598, y0: 0.045, x1: 0.805, y1: 0.695 }, maxAnisotropy, 400, 580, {
-      ...opts,
-      maskOutBoxes: [{ x0: 0.0, y0: 0.12, x1: 0.16, y1: 0.36 }],
-    }),
-    extractWhiteBgCutoutTexture(fans04Img, { x0: 0.805, y0: 0.065, x1: 0.985, y1: 0.74  }, maxAnisotropy, 380, 580, opts),
+    // 15: Pibe saltando remera "LA RENGA"
+    extractWhiteBgCutoutTexture(
+      fans04Img,
+      { x0: 0.018, y0: 0.035, x1: 0.214, y1: 0.625 },
+      maxAnisotropy,
+      400,
+      580,
+      cleanFanOpts
+    ),
+    // 16: Chica a caballito revoleando remera
+    extractWhiteBgCutoutTexture(
+      fans04Img,
+      { x0: 0.218, y0: 0.045, x1: 0.468, y1: 0.995 },
+      maxAnisotropy,
+      440,
+      660,
+      cleanFanOpts
+    ),
+    // 17: Pibe haciendo headbanging con pañuelo rojo
+    extractWhiteBgCutoutTexture(
+      fans04Img,
+      { x0: 0.422, y0: 0.130, x1: 0.632, y1: 0.640 },
+      maxAnisotropy,
+      420,
+      560,
+      cleanFanOpts
+    ),
+    // 18: Chica "ROCK" levantando fernet
+    extractWhiteBgCutoutTexture(
+      fans04Img,
+      { x0: 0.598, y0: 0.035, x1: 0.805, y1: 0.700 },
+      maxAnisotropy,
+      400,
+      580,
+      cleanFanOpts
+    ),
+    // 19: Pibe remera "ROCK" oversize gritando
+    extractWhiteBgCutoutTexture(
+      fans04Img,
+      { x0: 0.802, y0: 0.060, x1: 0.985, y1: 0.745 },
+      maxAnisotropy,
+      380,
+      580,
+      cleanFanOpts
+    ),
   ];
 }
 
@@ -785,9 +1368,10 @@ export async function loadFanCutoutTextures(
 export async function loadPoleFlagCutoutTextures(
   maxAnisotropy: number
 ): Promise<THREE.CanvasTexture[]> {
-  const [img1, img2] = await Promise.all([
+  const [img1, img2, gardelitosLogoImg] = await Promise.all([
     loadImage(ASSET_BANDERAS_PALO),
     loadImage(ASSET_BANDERAS_PALO_02),
+    loadImage(ASSET_GARDELITOS_LOGO),
   ]);
 
   return [
@@ -835,9 +1419,11 @@ export async function loadPoleFlagCutoutTextures(
       500,
       580
     ),
-    extractCheckerboardCutoutTexture(
+    // 7. Los Gardelitos flag with the real Los Gardelitos icon
+    extractGardelitosFlagTexture(
       img1,
       { x0: 0.252, y0: 0.592, x1: 0.438, y1: 0.980 },
+      gardelitosLogoImg,
       maxAnisotropy,
       460,
       580
