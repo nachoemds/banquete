@@ -2,37 +2,23 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   Flame,
-  Music,
   Trophy,
-  Disc,
-  Play,
-  Plus,
-  Trash2,
-  ArrowUp,
-  ArrowDown,
   Shuffle,
   ChevronDown,
   ChevronUp,
-  Search,
-  ExternalLink,
-  Copy,
-  Check,
   Sliders,
   X,
-  Volume2,
   Sparkles,
-  Eye,
-  Swords,
   Ticket,
   Share2,
   User,
+  Lock,
 } from 'lucide-react';
 import {
   LA_RENGA_SONGS,
   LA_RENGA_ALBUMS,
   PRESET_BANQUETES,
   LaRengaSong,
-  SongEnergy,
 } from './data/laRengaSongs';
 import {
   calculateBanqueteScore,
@@ -51,6 +37,7 @@ import {
   STAGE_UNLOCKABLES,
   GUEST_MUSICIANS_BY_SCORE,
   evaluateGuestUnlockStatus,
+  evaluateStageEffectUnlock,
   getSelectedGuestTier,
   GuestMusicianId,
   NECOCHEA_TICKETS_OFFICIAL_URL,
@@ -134,9 +121,7 @@ export default function App() {
     }
   };
 
-  const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedAlbum, setSelectedAlbum] = useState<string>('ALL');
-  const [selectedEnergy, setSelectedEnergy] = useState<SongEnergy | 'ALL'>('ALL');
 
   const [weights, setWeights] = useState<ScoringWeights>(DEFAULT_WEIGHTS);
   const [copiedSpotify, setCopiedSpotify] = useState<boolean>(false);
@@ -146,8 +131,7 @@ export default function App() {
   const [gameProgress, setGameProgress] = useState<GameProgressState>(() =>
     loadGameProgress()
   );
-  const [gameInitialTab, setGameInitialTab] = useState<GameTab>('oraculo');
-  const [gameInitialRivalId, setGameInitialRivalId] = useState<string | null>(null);
+  const [gameInitialTab, setGameInitialTab] = useState<GameTab>('camarin');
   const [communityBanquetes, setCommunityBanquetes] = useState<
     CommunityBanqueteRecord[]
   >([]);
@@ -229,11 +213,16 @@ export default function App() {
     [gameProgress.selectedGuestId, gameProgress.unlockedGuestIds]
   );
 
-  // Automatically check and award setlist-based trophies, stage unlockables & guest musicians
+  // Simplified automatic unlock progression driven purely by Setlist song count:
+  // - Guests: 6 (Carpo), 12 (Pato), 18 (Pity), 26 (Mollo), 36 (Indio)
+  // - Stage Effects: 10 (Fuego), 20 (Luces Huracán), 30 (Chispas Doradas)
   useEffect(() => {
-    const newTrophies = new Set(gameProgress.earnedTrophyIds);
-    const newUnlockedStages = new Set(gameProgress.unlockedStageIds);
-    const newEnabledStages = new Set(gameProgress.enabledStageIds);
+    const newUnlockedStages = new Set<StageUnlockableId>(
+      gameProgress.unlockedStageIds
+    );
+    const newEnabledStages = new Set<StageUnlockableId>(
+      gameProgress.enabledStageIds
+    );
     const newUnlockedGuests = new Set<GuestMusicianId>(
       gameProgress.unlockedGuestIds || ['guest_carpo']
     );
@@ -241,76 +230,33 @@ export default function App() {
       gameProgress.selectedGuestId || 'guest_carpo';
     let changed = false;
 
-    if (setlist.length === 36 && !newTrophies.has('tr_first_banquete')) {
-      newTrophies.add('tr_first_banquete');
-      changed = true;
-    }
-    if (
-      setlist.length === 36 &&
-      scoreResult.totalScore >= 9000 &&
-      !newTrophies.has('tr_nine_thousand')
-    ) {
-      newTrophies.add('tr_nine_thousand');
-      changed = true;
-    }
-    const uniqueAlbums = new Set(setlist.map((s) => s.album)).size;
-    if (uniqueAlbums >= 9 && !newTrophies.has('tr_all_eras')) {
-      newTrophies.add('tr_all_eras');
-      changed = true;
-    }
-    const cultCount = setlist.filter((s) => s.rarity === 3).length;
-    if (cultCount >= 6 && !newTrophies.has('tr_cult_digger')) {
-      newTrophies.add('tr_cult_digger');
-      changed = true;
-    }
-    if (gameProgress.tickets.length >= 4 && !newTrophies.has('tr_collector')) {
-      newTrophies.add('tr_collector');
-      changed = true;
-    }
+    const stageIds: StageUnlockableId[] = [
+      'guest_musician',
+      'stage_fire',
+      'stadium_lasers',
+      'golden_pyro',
+    ];
+    stageIds.forEach((fxId) => {
+      const { unlocked } = evaluateStageEffectUnlock(fxId, setlist.length);
+      if (unlocked && !newUnlockedStages.has(fxId)) {
+        newUnlockedStages.add(fxId);
+        newEnabledStages.add(fxId);
+        changed = true;
+      }
+    });
 
-    // Unlock Stage Fire if score >= 7500
-    if (scoreResult.totalScore >= 7500 && !newUnlockedStages.has('stage_fire')) {
-      newUnlockedStages.add('stage_fire');
-      changed = true;
-    }
-    // Unlock Guest Musician stage slot
-    if (
-      scoreResult.totalScore >= 2000 &&
-      !newUnlockedStages.has('guest_musician')
-    ) {
-      newUnlockedStages.add('guest_musician');
-      newEnabledStages.add('guest_musician');
-      changed = true;
-    }
-    // Check unlock conditions for each of the 5 Guest Musicians
     GUEST_MUSICIANS_BY_SCORE.forEach((guest) => {
-      const status = evaluateGuestUnlockStatus(
-        guest.id,
-        setlist,
-        scoreResult.totalScore,
-        gameProgress.solvedOracleIds,
-        gameProgress.defeatedRivalIds
-      );
+      const status = evaluateGuestUnlockStatus(guest.id, setlist);
       if (status.unlocked && !newUnlockedGuests.has(guest.id)) {
         newUnlockedGuests.add(guest.id);
-        // When a new guest is unlocked for the first time, select them on stage (replacing the previous one)
         nextSelectedGuestId = guest.id;
         changed = true;
       }
     });
-    // Unlock Golden Pyro if 3+ tickets collected
-    if (
-      gameProgress.tickets.length >= 3 &&
-      !newUnlockedStages.has('golden_pyro')
-    ) {
-      newUnlockedStages.add('golden_pyro');
-      changed = true;
-    }
 
     if (changed) {
       setGameProgress((prev) => ({
         ...prev,
-        earnedTrophyIds: Array.from(newTrophies),
         unlockedStageIds: Array.from(newUnlockedStages),
         enabledStageIds: Array.from(newEnabledStages),
         unlockedGuestIds: Array.from(newUnlockedGuests),
@@ -319,15 +265,10 @@ export default function App() {
     }
   }, [
     setlist,
-    scoreResult.totalScore,
-    gameProgress.earnedTrophyIds,
     gameProgress.unlockedStageIds,
     gameProgress.enabledStageIds,
     gameProgress.unlockedGuestIds,
     gameProgress.selectedGuestId,
-    gameProgress.solvedOracleIds,
-    gameProgress.defeatedRivalIds,
-    gameProgress.tickets.length,
   ]);
 
   useEffect(() => {
@@ -347,19 +288,6 @@ export default function App() {
   }, []);
 
   const setlistIds = useMemo(() => new Set(setlist.map((s) => s.id)), [setlist]);
-
-  const filteredCatalog = useMemo(() => {
-    return allCatalogSongs.filter((song) => {
-      const matchesAlbum = selectedAlbum === 'ALL' || song.album === selectedAlbum;
-      const matchesEnergy = selectedEnergy === 'ALL' || song.energy === selectedEnergy;
-      const q = searchQuery.trim().toLowerCase();
-      const matchesQuery =
-        !q ||
-        song.title.toLowerCase().includes(q) ||
-        song.album.toLowerCase().includes(q);
-      return matchesAlbum && matchesEnergy && matchesQuery;
-    });
-  }, [allCatalogSongs, selectedAlbum, selectedEnergy, searchQuery]);
 
   const handleAddSong = (song: LaRengaSong) => {
     if (setlist.length >= 36 || setlistIds.has(song.id)) return;
@@ -497,14 +425,18 @@ export default function App() {
   };
 
   const handleToggleStageUnlockable = (id: StageUnlockableId) => {
+    const { unlocked } = evaluateStageEffectUnlock(id, setlist.length);
+    if (!unlocked) {
+      setGameInitialTab('camarin');
+      setActiveModal('game');
+      return;
+    }
     setGameProgress((prev) => {
-      const isAlreadyUnlocked = prev.unlockedStageIds.includes(id);
       const isAlreadyEnabled = prev.enabledStageIds.includes(id);
-
-      const nextUnlocked = isAlreadyUnlocked
+      const nextUnlocked: StageUnlockableId[] = prev.unlockedStageIds.includes(id)
         ? prev.unlockedStageIds
         : [...prev.unlockedStageIds, id];
-      const nextEnabled = isAlreadyEnabled
+      const nextEnabled: StageUnlockableId[] = isAlreadyEnabled
         ? prev.enabledStageIds.filter((x) => x !== id)
         : [...prev.enabledStageIds, id];
 
@@ -518,6 +450,9 @@ export default function App() {
 
   // Enforce that ONLY ONE Guest Musician can be brought onto the 3D stage at a time
   const handleSelectGuestMusician = (guestId: GuestMusicianId) => {
+    const status = evaluateGuestUnlockStatus(guestId, setlist);
+    if (!status.unlocked) return;
+
     setGameProgress((prev) => {
       const nextUnlockedGuests: GuestMusicianId[] = (
         prev.unlockedGuestIds || ['guest_carpo']
@@ -539,96 +474,6 @@ export default function App() {
         unlockedGuestIds: nextUnlockedGuests,
         unlockedStageIds: nextUnlockedStages,
         enabledStageIds: nextEnabledStages,
-      };
-    });
-  };
-
-  const handleRecordOracleAttempt = (
-    challengeId: string,
-    hitsCount: number,
-    _oracleScore: number,
-    ticket: CollectibleTicket,
-    unlockedStageId?: StageUnlockableId
-  ) => {
-    setGameProgress((prev) => {
-      const solved = prev.solvedOracleIds.includes(challengeId)
-        ? prev.solvedOracleIds
-        : hitsCount >= 3
-        ? [...prev.solvedOracleIds, challengeId]
-        : prev.solvedOracleIds;
-
-      const trophies = new Set(prev.earnedTrophyIds);
-      if (hitsCount >= 4) {
-        trophies.add('tr_huracan_oracle');
-      }
-
-      const unlocked = new Set(prev.unlockedStageIds);
-      const enabled = new Set(prev.enabledStageIds);
-      if (unlockedStageId) {
-        unlocked.add(unlockedStageId);
-        enabled.add(unlockedStageId);
-      }
-
-      const nextTickets = [ticket, ...prev.tickets].slice(0, 20);
-      if (nextTickets.length >= 4) {
-        trophies.add('tr_collector');
-      }
-
-      return {
-        ...prev,
-        solvedOracleIds: solved,
-        earnedTrophyIds: Array.from(trophies),
-        unlockedStageIds: Array.from(unlocked),
-        enabledStageIds: Array.from(enabled),
-        tickets: nextTickets,
-      };
-    });
-  };
-
-  const handleRecordDuelResult = (
-    rivalId: string,
-    playerWon: boolean,
-    ticket: CollectibleTicket
-  ) => {
-    setGameProgress((prev) => {
-      const defeated =
-        playerWon && !prev.defeatedRivalIds.includes(rivalId)
-          ? [...prev.defeatedRivalIds, rivalId]
-          : prev.defeatedRivalIds;
-
-      const trophies = new Set(prev.earnedTrophyIds);
-      const unlocked = new Set(prev.unlockedStageIds);
-      const enabled = new Set(prev.enabledStageIds);
-
-      if (playerWon) {
-        trophies.add('tr_duel_winner');
-        unlocked.add('stage_fire');
-        enabled.add('stage_fire');
-      }
-      if (defeated.length >= 2) {
-        unlocked.add('stadium_lasers');
-        enabled.add('stadium_lasers');
-        unlocked.add('guest_musician');
-        enabled.add('guest_musician');
-      }
-      if (playerWon && rivalId === 'rival-oraculo-mataderos') {
-        trophies.add('tr_boss_slayer');
-        unlocked.add('golden_pyro');
-        enabled.add('golden_pyro');
-      }
-
-      const nextTickets = [ticket, ...prev.tickets].slice(0, 20);
-      if (nextTickets.length >= 4) {
-        trophies.add('tr_collector');
-      }
-
-      return {
-        ...prev,
-        defeatedRivalIds: defeated,
-        earnedTrophyIds: Array.from(trophies),
-        unlockedStageIds: Array.from(unlocked),
-        enabledStageIds: Array.from(enabled),
-        tickets: nextTickets,
       };
     });
   };
@@ -723,13 +568,22 @@ export default function App() {
     setTimeout(() => setCopiedSpotify(false), 2500);
   };
 
-  const energyLabel: Record<SongEnergy, string> = {
-    pogo: 'Pogo Demoledor',
-    himno: 'Himno de Estadio',
-    rock: 'Rocanrol de Ruta',
-    balada: 'Balada / Respiro',
-    oculto: 'Joya de Culto',
-  };
+  const unlockedGuestsCount = useMemo(
+    () =>
+      GUEST_MUSICIANS_BY_SCORE.filter(
+        (g) => evaluateGuestUnlockStatus(g.id, setlist).unlocked
+      ).length,
+    [setlist]
+  );
+
+  // Only pass effects that are genuinely unlocked for the current setlist count
+  const activeStageEffects = useMemo(
+    () =>
+      gameProgress.enabledStageIds.filter(
+        (fxId) => evaluateStageEffectUnlock(fxId, setlist.length).unlocked
+      ),
+    [gameProgress.enabledStageIds, setlist.length]
+  );
 
   return (
     <div className="relative w-screen h-[100dvh] bg-[#0d0a09] text-[#efe8d8] overflow-hidden flex flex-col select-none">
@@ -748,7 +602,7 @@ export default function App() {
             {SITE_COPY.header.brandTitle}
           </a>
 
-          {/* Zone 2: Desktop navigation links */}
+          {/* Zone 2: Clean Desktop Navigation (Zero duplicates with Bottom Dock) */}
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#c5b8a5]">
             <button
               onClick={() => setActiveModal(activeModal === 'builder' ? 'none' : 'builder')}
@@ -760,29 +614,33 @@ export default function App() {
             </button>
             <button
               onClick={() => {
-                setGameInitialTab('oraculo');
-                setActiveModal(activeModal === 'game' && gameInitialTab === 'oraculo' ? 'none' : 'game');
+                setGameInitialTab('camarin');
+                setActiveModal(
+                  activeModal === 'game' && gameInitialTab === 'camarin' ? 'none' : 'game'
+                );
               }}
               className={`hover:text-[#f5efe2] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeModal === 'game' && gameInitialTab !== 'vitrina'
+                activeModal === 'game' && gameInitialTab === 'camarin'
                   ? 'text-[#ef4444] underline underline-offset-8'
                   : 'text-[#f59e0b]'
               }`}
             >
-              {SITE_COPY.header.navOracleAndDuels}
+              {SITE_COPY.header.navCamarin} ({unlockedGuestsCount}/5)
             </button>
             <button
               onClick={() => {
-                setGameInitialTab('vitrina');
-                setActiveModal(activeModal === 'game' && gameInitialTab === 'vitrina' ? 'none' : 'game');
+                setGameInitialTab('ranking');
+                setActiveModal(
+                  activeModal === 'game' && gameInitialTab === 'ranking' ? 'none' : 'game'
+                );
               }}
               className={`hover:text-[#f5efe2] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeModal === 'game' && gameInitialTab === 'vitrina'
+                activeModal === 'game' && gameInitialTab === 'ranking'
                   ? 'text-[#ef4444] underline underline-offset-8'
                   : ''
               }`}
             >
-              {SITE_COPY.header.navTicketsAndRanking} ({gameProgress.tickets.length})
+              {SITE_COPY.header.navRanking}
             </button>
             <button
               onClick={() => setActiveModal(activeModal === 'player' ? 'none' : 'player')}
@@ -794,40 +652,25 @@ export default function App() {
             </button>
           </nav>
 
-          {/* Zone 3: Player Profile + Share Button + Primary Action */}
+          {/* Zone 3: Player Profile + Primary Share CTA */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => setActiveModal('share')}
-              title="Editar tu Apodo Renguero o compartir tu Banquete"
+              title="Editar tu nombre o apodo"
               className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-semibold bg-[#1c1512] hover:bg-[#2a201b] text-[#f59e0b] border border-[#4a382d] rounded cursor-pointer whitespace-nowrap"
             >
               <User className="w-3.5 h-3.5 shrink-0" />
-              <span className="max-w-[78px] sm:max-w-[130px] truncate">{gameProgress.playerAlias}</span>
+              <span className="max-w-[84px] sm:max-w-[130px] truncate">{gameProgress.playerAlias}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveModal('share')}
-              className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold bg-[#271b15] hover:bg-[#3a281f] text-[#f5efe2] border border-[#f59e0b]/50 rounded flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+              className="px-2.5 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-[#f5efe2] bg-[#b91c1c] hover:bg-[#dc2626] rounded border border-[#f59e0b]/40 transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Share2 className="w-3.5 h-3.5 text-[#f59e0b]" />
-              <span className="hidden sm:inline">Compartir / Invitar</span>
-            </button>
-
-            <button
-              onClick={() => {
-                setGameInitialTab('duelo');
-                setActiveModal('game');
-              }}
-              className="px-2.5 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-[#f5efe2] bg-[#b91c1c] hover:bg-[#dc2626] rounded border border-[#f59e0b]/40 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <span className="sm:hidden">
-                Duelos ({scoreResult.totalScore.toLocaleString('es-AR')})
-              </span>
-              <span className="hidden sm:inline">
-                {SITE_COPY.header.ctaMainButton} ({scoreResult.totalScore.toLocaleString('es-AR')} pts)
-              </span>
+              <Share2 className="w-3.5 h-3.5" />
+              <span>{SITE_COPY.header.ctaMainButton}</span>
             </button>
           </div>
         </div>
@@ -846,29 +689,33 @@ export default function App() {
           </button>
           <button
             onClick={() => {
-              setGameInitialTab('oraculo');
-              setActiveModal(activeModal === 'game' && gameInitialTab === 'oraculo' ? 'none' : 'game');
+              setGameInitialTab('camarin');
+              setActiveModal(
+                activeModal === 'game' && gameInitialTab === 'camarin' ? 'none' : 'game'
+              );
             }}
             className={`px-2.5 py-1 rounded whitespace-nowrap shrink-0 cursor-pointer ${
-              activeModal === 'game' && gameInitialTab !== 'vitrina'
+              activeModal === 'game' && gameInitialTab === 'camarin'
                 ? 'bg-[#b91c1c] text-white'
                 : 'bg-[#181210] text-[#f59e0b] border border-[#332720]'
             }`}
           >
-            Oráculo & Duelos
+            Camarín ({unlockedGuestsCount}/5)
           </button>
           <button
             onClick={() => {
-              setGameInitialTab('vitrina');
-              setActiveModal(activeModal === 'game' && gameInitialTab === 'vitrina' ? 'none' : 'game');
+              setGameInitialTab('ranking');
+              setActiveModal(
+                activeModal === 'game' && gameInitialTab === 'ranking' ? 'none' : 'game'
+              );
             }}
             className={`px-2.5 py-1 rounded whitespace-nowrap shrink-0 cursor-pointer ${
-              activeModal === 'game' && gameInitialTab === 'vitrina'
+              activeModal === 'game' && gameInitialTab === 'ranking'
                 ? 'bg-[#b91c1c] text-white'
                 : 'bg-[#181210] text-[#c5b8a5] border border-[#332720]'
             }`}
           >
-            Entradas ({gameProgress.tickets.length})
+            Ranking
           </button>
           <button
             onClick={() => setActiveModal(activeModal === 'player' ? 'none' : 'player')}
@@ -890,16 +737,16 @@ export default function App() {
           activeSong={activeSong}
           cameraPreset={cameraPreset}
           flareActive={flareActive}
-          enabledUnlockables={gameProgress.enabledStageIds}
+          enabledUnlockables={activeStageEffects}
           activeGuestAssetUrl={activeGuestTier.assetUrl}
         />
 
-        {/* Incoming Friend Shared Setlist / Challenge Banner (?banquete=...) */}
+        {/* Incoming Friend Shared Setlist Banner (?banquete=...) */}
         {sharedFriendBanquete && (
           <div className="absolute top-[132px] sm:top-24 left-2.5 right-2.5 sm:right-auto sm:left-6 z-20 max-w-md sketch-panel p-3 sm:p-3.5 rounded border-2 border-[#f59e0b] space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-mono font-bold text-[#f59e0b]">
-                🔥 DESAFÍO RECIBIDO DE UN AMIGO
+                🔥 LISTA COMPARTIDA POR UN AMIGO
               </span>
               <button
                 type="button"
@@ -910,8 +757,8 @@ export default function App() {
               </button>
             </div>
             <p className="text-xs text-[#f5efe2]">
-              <strong className="text-[#fbbf24]">{sharedFriendBanquete.author}</strong> te invitó con su Banquete{' '}
-              <strong>"{sharedFriendBanquete.title}"</strong> ({sharedFriendBanquete.score.toLocaleString('es-AR')} pts ·{' '}
+              <strong className="text-[#fbbf24]">{sharedFriendBanquete.author}</strong> compartió su Banquete{' '}
+              <strong>&ldquo;{sharedFriendBanquete.title}&rdquo;</strong> ({sharedFriendBanquete.score.toLocaleString('es-AR')} pts ·{' '}
               {sharedFriendBanquete.songIds.length} temas).
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -921,21 +768,9 @@ export default function App() {
                   handleLoadPreset(sharedFriendBanquete.songIds);
                   setSharedFriendBanquete(null);
                 }}
-                className="px-3 py-1.5 text-xs font-bold bg-[#291811] hover:bg-[#3b2318] text-[#fbbf24] border border-[#f59e0b] rounded cursor-pointer"
+                className="px-3 py-1.5 text-xs font-bold bg-[#b91c1c] hover:bg-[#dc2626] text-white rounded cursor-pointer"
               >
                 Cargar y Escuchar su Lista
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setGameInitialTab('duelo');
-                  setGameInitialRivalId('user-shared-friend');
-                  setActiveModal('game');
-                }}
-                className="px-3 py-1.5 text-xs font-bold bg-[#b91c1c] hover:bg-[#dc2626] text-white rounded cursor-pointer flex items-center gap-1"
-              >
-                <Swords className="w-3.5 h-3.5" />
-                <span>Batallar vs. {sharedFriendBanquete.author}</span>
               </button>
             </div>
           </div>
@@ -948,7 +783,7 @@ export default function App() {
               src={albumCoverMap[activeSong.album] || getAlbumCoverDataUrl(activeSong.album)}
               alt={`Tapa ilustrada de ${activeSong.album}`}
               referrerPolicy="no-referrer"
-              className="w-10 h-10 sm:w-16 sm:h-16 rounded border border-[#544034] object-cover shrink-0 pointer-events-none"
+              className="w-10 h-10 sm:w-14 sm:h-14 rounded border border-[#544034] object-cover shrink-0 pointer-events-none"
             />
           )}
           <div className="min-w-0 flex-1">
@@ -965,11 +800,6 @@ export default function App() {
               {scoreResult.rankTitle}
             </p>
             <div className="mt-0.5 sm:mt-1 flex items-center gap-1.5 overflow-x-auto">
-              {activeSong && (
-                <p className="hidden sm:block text-xs text-[#f59e0b] truncate max-w-[140px]">
-                  {activeSong.title}
-                </p>
-              )}
               <button
                 onClick={() => {
                   setShowWelcomeGreeting(false);
@@ -993,13 +823,13 @@ export default function App() {
           </div>
         </div>
 
-        {/* UNIFIED COLLAPSIBLE BOTTOM CONTROL DOCK (Centered & Scroll-Friendly on Mobile) */}
+        {/* CLEAN BOTTOM STAGE DOCK (Only 3D Stage Controls: Progress, Cameras, Stage Effects & Agitar) */}
         <div
           className="fixed z-20 transition-transform duration-200"
           style={{
             left: '50%',
             bottom: '8px',
-            width: 'min(920px, 96vw)',
+            width: 'min(820px, 96vw)',
             transform: dockCollapsed
               ? 'translate(-50%, calc(100% - 30px))'
               : 'translate(-50%, 0)',
@@ -1015,96 +845,88 @@ export default function App() {
               {dockCollapsed ? (
                 <>
                   <ChevronUp className="w-3.5 h-3.5" />
-                  <span>Mostrar Controles de la Playa</span>
+                  <span>{SITE_COPY.bottomDock.showControlsLabel}</span>
                 </>
               ) : (
                 <>
                   <ChevronDown className="w-3.5 h-3.5" />
-                  <span>Ocultar Controles / Modo Cine</span>
+                  <span>{SITE_COPY.bottomDock.hideControlsLabel}</span>
                 </>
               )}
             </button>
           </div>
 
           {/* Main Dock Body */}
-          <div className="sketch-panel rounded p-2.5 sm:p-3.5 flex flex-col gap-2 sm:gap-3">
-            {/* Row 1: Progress Bar to 36 Songs + Quick Actions (Horizontally scrollable on mobile) */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 sm:gap-3">
-              <div className="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
-                <div className="text-[11px] sm:text-xs font-mono tabular-nums text-[#f5efe2] shrink-0">
-                  SETLIST: <strong className="text-[#ef4444]">{setlist.length}</strong> / 36
-                </div>
+          <div className="sketch-panel rounded p-2.5 sm:p-3 flex flex-col gap-2 sm:gap-2.5">
+            {/* Row 1: Setlist Progress Bar + Completar 36 + ¡Agitar! */}
+            <div className="flex items-center justify-between gap-2.5 sm:gap-3">
+              <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setActiveModal('builder')}
+                  className="text-[11px] sm:text-xs font-mono tabular-nums text-[#f5efe2] hover:text-[#f59e0b] shrink-0 cursor-pointer"
+                >
+                  SETLIST: <strong className="text-[#ef4444]">{setlist.length}</strong>/36
+                </button>
                 <div className="flex-1 h-2 sm:h-2.5 bg-[#241b17] rounded overflow-hidden border border-[#382b24]">
                   <div
                     className="h-full bg-[#dc2626] transition-all duration-200"
                     style={{ width: `${(setlist.length / 36) * 100}%` }}
                   />
                 </div>
-                <div className="text-[11px] sm:text-xs font-mono tabular-nums text-[#f59e0b] shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setActiveModal('score')}
+                  title="Ver detalle de tu puntaje"
+                  className="text-[11px] sm:text-xs font-mono tabular-nums text-[#f59e0b] hover:underline shrink-0 cursor-pointer"
+                >
                   {scoreResult.totalScore.toLocaleString('es-AR')} PTS
-                </div>
+                </button>
               </div>
 
-              <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5 md:pb-0 shrink-0">
-                <button
-                  onClick={() => setActiveModal('builder')}
-                  className="px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold sketch-card hover:bg-[#2c211c] text-[#f5efe2] rounded flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <Plus className="w-3.5 h-3.5 text-[#ef4444]" />
-                  <span>Elegir Canciones ({36 - setlist.length} libres)</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    setGameInitialTab('oraculo');
-                    setActiveModal('game');
-                  }}
-                  className="px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold sketch-card hover:bg-[#2c211c] text-[#f59e0b] rounded flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <Swords className="w-3.5 h-3.5 text-[#f59e0b]" />
-                  <span>Oráculo & Duelos</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    setGameInitialTab('vitrina');
-                    setActiveModal('game');
-                  }}
-                  className="px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold sketch-card hover:bg-[#2c211c] text-[#f5efe2] rounded flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <Ticket className="w-3.5 h-3.5 text-[#ef4444]" />
-                  <span>Entradas & Efectos 3D ({gameProgress.enabledStageIds.length}/4)</span>
-                </button>
-
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 {setlist.length < 36 && (
                   <button
                     onClick={handleAutoFill36}
-                    className="px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold sketch-card hover:bg-[#2c211c] text-[#f5efe2] rounded flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                    className="px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold sketch-card hover:bg-[#2c211c] text-[#f5efe2] rounded flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
                   >
                     <Shuffle className="w-3.5 h-3.5 text-[#d97706]" />
-                    <span>Completar 36</span>
+                    <span className="hidden xs:inline">{SITE_COPY.bottomDock.autoFillButton}</span>
+                    <span className="xs:hidden">+36</span>
                   </button>
                 )}
 
                 <button
-                  onClick={() => setActiveModal('player')}
-                  className="px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold bg-[#b91c1c] hover:bg-[#dc2626] text-white rounded flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                  onClick={() => {
+                    rockAudio.playCrowdRoar();
+                    setFlareActive(true);
+                    window.setTimeout(() => setFlareActive(false), 3200);
+                  }}
+                  className={`px-3 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-bold rounded border transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
+                    flareActive
+                      ? 'bg-[#dc2626] text-white border-[#f59e0b]'
+                      : 'bg-[#b91c1c] hover:bg-[#dc2626] text-white border-[#ef4444]'
+                  }`}
                 >
-                  <Play className="w-3.5 h-3.5" />
-                  <span>Escuchar</span>
+                  <Flame className="w-3.5 h-3.5" />
+                  <span>
+                    {flareActive
+                      ? SITE_COPY.bottomDock.agitarButtonActive
+                      : SITE_COPY.bottomDock.agitarButtonIdle}
+                  </span>
                 </button>
               </div>
             </div>
 
-            {/* Row 2: Camera Angles + Decorative 3D Stage Effect Toggles + Agitar */}
+            {/* Row 2: 4 Camera Angles + Live 3D Stage Effect Toggles */}
             <div className="flex items-center justify-between gap-2 sm:gap-3 pt-1.5 sm:pt-2 border-t border-[#2e231d] overflow-x-auto pb-0.5 md:pb-0">
               <div className="flex items-center gap-1 bg-[#0d0a09] p-1 rounded border border-[#2c221d] shrink-0">
                 {(
                   [
-                    { id: 'general', label: 'Playa & Mar' },
-                    { id: 'stage', label: 'Escenario' },
-                    { id: 'pogo', label: 'Olla del Pogo' },
-                    { id: 'entrance', label: 'Costa & Olas' },
+                    { id: 'general', label: SITE_COPY.bottomDock.cameras.general },
+                    { id: 'stage', label: SITE_COPY.bottomDock.cameras.stage },
+                    { id: 'pogo', label: SITE_COPY.bottomDock.cameras.pogo },
+                    { id: 'entrance', label: SITE_COPY.bottomDock.cameras.entrance },
                   ] as { id: CameraPreset; label: string }[]
                 ).map((cam) => (
                   <button
@@ -1121,67 +943,50 @@ export default function App() {
                 ))}
               </div>
 
-              {/* Quick 3D Decorative Reward Toggles */}
+              {/* Clean Live 3D Stage Effect & Guest Toggles */}
               <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
                 {(
                   [
-                    { id: 'stage_fire', label: 'Fuego' },
-                    { id: 'stadium_lasers', label: 'Luces Huracán' },
-                    {
-                      id: 'guest_musician',
-                      label: `Invitado (${activeGuestTier.nickname})`,
-                    },
-                    { id: 'golden_pyro', label: 'Chispas' },
+                    { id: 'stage_fire', label: SITE_COPY.bottomDock.effects.stageFire },
+                    { id: 'stadium_lasers', label: SITE_COPY.bottomDock.effects.stadiumLasers },
+                    { id: 'golden_pyro', label: SITE_COPY.bottomDock.effects.goldenPyro },
                   ] as { id: StageUnlockableId; label: string }[]
                 ).map((fx) => {
-                  const isActive = gameProgress.enabledStageIds.includes(fx.id);
-                  const isUnlocked = gameProgress.unlockedStageIds.includes(fx.id);
+                  const fxStatus = evaluateStageEffectUnlock(fx.id, setlist.length);
+                  const isActive =
+                    fxStatus.unlocked && gameProgress.enabledStageIds.includes(fx.id);
                   return (
                     <button
                       key={fx.id}
                       onClick={() => handleToggleStageUnlockable(fx.id)}
                       title={
-                        STAGE_UNLOCKABLES.find((u) => u.id === fx.id)?.name || fx.label
+                        fxStatus.unlocked
+                          ? STAGE_UNLOCKABLES.find((u) => u.id === fx.id)?.name || fx.label
+                          : `Se desbloquea con ${fxStatus.requiredSongs} temas`
                       }
-                      className={`px-2 py-1 text-[11px] font-medium rounded border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                      className={`px-2 py-1 text-[11px] font-medium rounded border transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1 ${
                         isActive
                           ? 'bg-[#291811] text-[#f59e0b] border-[#f59e0b]'
-                          : isUnlocked
+                          : fxStatus.unlocked
                           ? 'bg-[#14100e] text-[#c5b8a5] border-[#3a2c24] hover:text-white'
                           : 'bg-[#110d0b] text-[#786a58] border-[#261d19] hover:text-[#c5b8a5]'
                       }`}
                     >
-                      {isActive ? `★ ${fx.label}` : fx.label}
+                      {!fxStatus.unlocked && <Lock className="w-2.5 h-2.5" />}
+                      <span>{isActive ? `★ ${fx.label}` : fx.label}</span>
                     </button>
                   );
                 })}
+
                 <button
                   onClick={() => {
-                    setGameInitialTab('vitrina');
+                    setGameInitialTab('camarin');
                     setActiveModal('game');
                   }}
-                  title="Abrir Camarín de Invitados (El Carpo, Pato Fontanet, Pity, Mollo e Indio · Solo 1 en Escenario)"
-                  className="px-2 py-1 text-[11px] font-semibold rounded border bg-[#221610] hover:bg-[#312017] text-[#fbbf24] border-[#f59e0b]/60 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  title="Elegir invitado en el Camarín (solo 1 en escenario a la vez)"
+                  className="px-2.5 py-1 text-[11px] font-semibold rounded border bg-[#221610] hover:bg-[#312017] text-[#fbbf24] border-[#f59e0b]/60 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
-                  Cambiar Invitado ({gameProgress.unlockedGuestIds?.length || 1}/5)
-                </button>
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  onClick={() => {
-                    rockAudio.playCrowdRoar();
-                    setFlareActive(true);
-                    window.setTimeout(() => setFlareActive(false), 3200);
-                  }}
-                  className={`px-3 sm:px-3.5 py-1 sm:py-1.5 text-[11px] sm:text-xs font-bold rounded border transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
-                    flareActive
-                      ? 'bg-[#dc2626] text-white border-[#f59e0b]'
-                      : 'bg-[#b91c1c] hover:bg-[#dc2626] text-white border-[#ef4444]'
-                  }`}
-                >
-                  <Flame className="w-3.5 h-3.5" />
-                  <span>{flareActive ? '¡Agitando!' : '¡Agitar!'}</span>
+                  ★ {activeGuestTier.nickname} ({unlockedGuestsCount}/5)
                 </button>
               </div>
             </div>
@@ -1281,35 +1086,32 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Escalera de Invitados Desbloqueables según Puntos */}
+                {/* Escalera de Invitados Desbloqueables según Temas */}
                 <div className="sketch-card rounded p-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h4 className="text-base font-rock text-[#f5efe2]">
-                        Escalera de Invitados en el Escenario 3D según tus Puntos
+                        Escalera de Invitados en el Escenario 3D
                       </h4>
                       <p className="text-xs text-[#a89984]">
-                        A medida que tu lista suma puntos, se destraban nuevos invitados sobre las tablas (ahora activo: {activeGuestTier.name}).
+                        Sumando canciones destrabás a los 5 invitados (activo ahora: {activeGuestTier.name}).
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => {
-                        if (!gameProgress.enabledStageIds.includes('guest_musician')) {
-                          handleToggleStageUnlockable('guest_musician');
-                        }
-                        setCameraPreset('stage');
-                        setActiveModal('none');
+                        setGameInitialTab('camarin');
+                        setActiveModal('game');
                       }}
                       className="px-3 py-1.5 text-xs font-semibold bg-[#b91c1c] hover:bg-[#dc2626] text-white rounded cursor-pointer"
                     >
-                      Ver a {activeGuestTier.nickname} en el Escenario
+                      Abrir Camarín
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                     {GUEST_MUSICIANS_BY_SCORE.map((guest) => {
-                      const unlocked = scoreResult.totalScore >= guest.minScore;
+                      const { unlocked } = evaluateGuestUnlockStatus(guest.id, setlist);
                       const isCurrent = activeGuestTier.id === guest.id;
                       return (
                         <div
@@ -1329,14 +1131,14 @@ export default function App() {
                           />
                           <div className="min-w-0">
                             <div className="text-[10px] font-mono text-[#f59e0b]">
-                              {guest.minScore.toLocaleString('es-AR')} PTS ·{' '}
-                              {unlocked ? 'DESTRABADO' : 'BLOQUEADO'}
+                              {guest.requiredSongs} TEMAS ·{' '}
+                              {unlocked ? 'LISTO' : 'BLOQUEADO'}
                             </div>
                             <p className="text-xs font-bold text-[#f5efe2] truncate">
                               {guest.nickname}
                             </p>
                             <p className="text-[10px] text-[#9c8c79] truncate">
-                              {guest.instrument}
+                              {guest.bandOrigin}
                             </p>
                           </div>
                         </div>
@@ -1484,30 +1286,23 @@ export default function App() {
           </div>
         )}
 
-        {/* MODAL 6: MODO JUEGO (ORÁCULO DE SHOWS REALES, DUELO DE SETLISTS, ENTRADAS, EFECTOS 3D & RANKING) */}
+        {/* MODAL 6: CAMARÍN (INVITADOS & EFECTOS 3D) Y RANKING + ENTRADA */}
         <BanqueteGameModal
-          key={`${gameInitialTab}-${gameInitialRivalId || 'default'}`}
+          key={gameInitialTab}
           isOpen={activeModal === 'game'}
           initialTab={gameInitialTab}
-          initialRivalId={gameInitialRivalId}
-          onClose={() => {
-            setGameInitialRivalId(null);
-            setActiveModal('none');
-          }}
+          onClose={() => setActiveModal('none')}
           setlist={setlist}
-          catalogSongs={allCatalogSongs}
           playerScore={scoreResult}
-          weights={weights}
-          albumCoverMap={albumCoverMap}
           gameProgress={gameProgress}
           communityBanquetes={communityBanquetes}
           onToggleStageUnlockable={handleToggleStageUnlockable}
           onSelectGuestMusician={handleSelectGuestMusician}
-          onRecordOracleAttempt={handleRecordOracleAttempt}
-          onRecordDuelResult={handleRecordDuelResult}
           onRegisterLeaderboardBanquete={handleRegisterLeaderboardBanquete}
           onLoadSetlistToBeach={handleLoadPreset}
           onFocusStage3D={() => setCameraPreset('stage')}
+          onOpenBuilder={() => setActiveModal('builder')}
+          onOpenShare={() => setActiveModal('share')}
         />
 
         {/* MODAL 7: ONBOARDING INTERACTIVO ("GUÍA RÁPIDA DEL BANQUETE") */}
@@ -1521,8 +1316,8 @@ export default function App() {
           onSaveProfile={handleSaveProfile}
           onClose={handleCloseOnboarding}
           onOpenBuilder={() => setActiveModal('builder')}
-          onOpenOracle={() => {
-            setGameInitialTab('oraculo');
+          onOpenCamarin={() => {
+            setGameInitialTab('camarin');
             setActiveModal('game');
           }}
           onAutoFillDemo={() => {

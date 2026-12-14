@@ -542,7 +542,7 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
     const scene = new THREE.Scene();
     const skyHex = 0x08131a;
     scene.background = new THREE.Color(skyHex);
-    scene.fog = new THREE.FogExp2(skyHex, 0.017);
+    scene.fog = new THREE.FogExp2(skyHex, 0.0105);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -553,17 +553,17 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
       (container.clientWidth || window.innerWidth) /
         (container.clientHeight || window.innerHeight),
       0.5,
-      160
+      260
     );
-    camera.position.set(0, 8.8, 22);
+    camera.position.set(0, 11.2, 26.5);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.06;
     controls.maxPolarAngle = Math.PI / 2 - 0.05;
     controls.minDistance = 5;
-    controls.maxDistance = 54;
-    controls.target.set(0, 2.5, -5);
+    controls.maxDistance = 82;
+    controls.target.set(0, 4.5, -6);
 
     controls.addEventListener('start', () => {
       userInteractingRef.current = true;
@@ -574,32 +574,32 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
     scene.add(hemiLight);
 
     const stageSpotLight = new THREE.DirectionalLight(0xffb066, 2.9);
-    stageSpotLight.position.set(6, 18, 10);
+    stageSpotLight.position.set(6, 22, 12);
     stageSpotLight.castShadow = !isSoftwareGl;
     stageSpotLight.shadow.mapSize.set(1024, 1024);
-    stageSpotLight.shadow.camera.left = -24;
-    stageSpotLight.shadow.camera.right = 24;
-    stageSpotLight.shadow.camera.top = 24;
-    stageSpotLight.shadow.camera.bottom = -24;
+    stageSpotLight.shadow.camera.left = -28;
+    stageSpotLight.shadow.camera.right = 28;
+    stageSpotLight.shadow.camera.top = 28;
+    stageSpotLight.shadow.camera.bottom = -28;
     stageSpotLight.shadow.bias = -0.0005;
     stageSpotLight.shadow.normalBias = 0.02;
     scene.add(stageSpotLight);
 
     // Moonlight over the sea on the left (-X)
-    const seaMoonLight = new THREE.PointLight(0x2dd4bf, 22, 55, 1.2);
-    seaMoonLight.position.set(-28, 14, -8);
+    const seaMoonLight = new THREE.PointLight(0x2dd4bf, 22, 60, 1.2);
+    seaMoonLight.position.set(-28, 16, -8);
     scene.add(seaMoonLight);
 
-    const rimLight = new THREE.PointLight(0xe11d48, 18, 30, 1.5);
-    rimLight.position.set(0, 7.5, -13.5);
+    const rimLight = new THREE.PointLight(0xe11d48, 20, 36, 1.5);
+    rimLight.position.set(0, 9.5, -13.5);
     scene.add(rimLight);
 
-    const crowdFlareLight = new THREE.PointLight(0xff2a00, 9, 24, 1.4);
-    crowdFlareLight.position.set(0, 3.5, 4);
+    const crowdFlareLight = new THREE.PointLight(0xff2a00, 9, 28, 1.4);
+    crowdFlareLight.position.set(0, 4.2, 6);
     scene.add(crowdFlareLight);
 
     // ============================================================================
-    // 1. BEACH SAND TERRAIN (Playa de Necochea en el centro y derecha)
+    // 1. BEACH SAND TERRAIN (Playa de Necochea en el centro y derecha, extendida hacia atrás)
     // ============================================================================
     const sandTex = createBeachSandTexture(maxAnisotropy);
     const sandMat = new THREE.MeshStandardMaterial({
@@ -607,9 +607,9 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
       roughness: 0.9,
       metalness: 0.04,
     });
-    const beachMesh = new THREE.Mesh(new THREE.PlaneGeometry(116, 140), sandMat);
+    const beachMesh = new THREE.Mesh(new THREE.PlaneGeometry(130, 210), sandMat);
     beachMesh.rotation.x = -Math.PI / 2;
-    beachMesh.position.set(40.5, 0, 0);
+    beachMesh.position.set(47.5, 0, 20);
     beachMesh.receiveShadow = true;
     scene.add(beachMesh);
 
@@ -621,9 +621,9 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
       polygonOffsetFactor: -1,
       polygonOffsetUnits: -1,
     });
-    const wetShoreMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 140), wetSandMat);
+    const wetShoreMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 210), wetSandMat);
     wetShoreMesh.rotation.x = -Math.PI / 2;
-    wetShoreMesh.position.set(-17.2, 0.015, 0);
+    wetShoreMesh.position.set(-17.2, 0.015, 20);
     scene.add(wetShoreMesh);
 
     // ============================================================================
@@ -635,10 +635,10 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
       roughness: 0.22,
       metalness: 0.55,
     });
-    const oceanGeo = new THREE.PlaneGeometry(80, 140, 28, 36);
+    const oceanGeo = new THREE.PlaneGeometry(80, 210, 28, 42);
     const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
     oceanMesh.rotation.x = -Math.PI / 2;
-    oceanMesh.position.set(-57.5, 0.02, 0);
+    oceanMesh.position.set(-57.5, 0.02, 20);
     scene.add(oceanMesh);
 
     const foamMat = new THREE.MeshBasicMaterial({
@@ -650,9 +650,9 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -2,
     });
-    const foamRibbon = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 140, 4, 40), foamMat);
+    const foamRibbon = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 210, 4, 48), foamMat);
     foamRibbon.rotation.x = -Math.PI / 2;
-    foamRibbon.position.set(-17.6, 0.04, 0);
+    foamRibbon.position.set(-17.6, 0.04, 20);
     scene.add(foamRibbon);
 
     const waveCrestTex = createDontStarveCutoutTexture('wave_crest', maxAnisotropy);
@@ -770,6 +770,245 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
         // Keep glowing disc fallback if image fails
       });
 
+    // ============================================================================
+    // 2B. STARRY NIGHT SKY OVER NECOCHEA (Twinkling fine starfield + 4-point illustrated stars)
+    // ============================================================================
+    const createStarSpriteTexture = (withCrossRays: boolean): THREE.CanvasTexture => {
+      const size = withCrossRays ? 128 : 64;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d')!;
+      const half = size / 2;
+
+      ctx.clearRect(0, 0, size, size);
+
+      // Soft outer halo
+      const halo = ctx.createRadialGradient(half, half, 0, half, half, half * 0.92);
+      halo.addColorStop(0.0, 'rgba(255, 255, 255, 1.0)');
+      halo.addColorStop(0.22, 'rgba(255, 252, 232, 0.85)');
+      halo.addColorStop(0.55, 'rgba(186, 230, 253, 0.24)');
+      halo.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+      ctx.fillStyle = halo;
+      ctx.fillRect(0, 0, size, size);
+
+      if (withCrossRays) {
+        // Hand-illustrated 4-point sparkle star rays
+        ctx.save();
+        ctx.translate(half, half);
+        ctx.fillStyle = 'rgba(255, 253, 240, 0.95)';
+        const drawSpike = (length: number, thickness: number, angle: number) => {
+          ctx.save();
+          ctx.rotate(angle);
+          ctx.beginPath();
+          ctx.moveTo(0, -length);
+          ctx.quadraticCurveTo(thickness, -thickness, length, 0);
+          ctx.quadraticCurveTo(thickness, thickness, 0, length);
+          ctx.quadraticCurveTo(-thickness, thickness, -length, 0);
+          ctx.quadraticCurveTo(-thickness, -thickness, 0, -length);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        };
+        drawSpike(half * 0.92, half * 0.085, 0);
+        drawSpike(half * 0.48, half * 0.06, Math.PI / 4);
+        ctx.restore();
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+      return tex;
+    };
+
+    const starDotTex = createStarSpriteTexture(false);
+    const starSparkleTex = createStarSpriteTexture(true);
+
+    // Deterministic pseudo-random generator for stable constellations
+    let starSeed = 19880711;
+    const nextStarRand = () => {
+      starSeed = (starSeed * 1664525 + 1013904223) >>> 0;
+      return starSeed / 4294967296;
+    };
+
+    const starPalette = [
+      new THREE.Color('#ffffff'),
+      new THREE.Color('#fef9c3'), // warm parchment starlight
+      new THREE.Color('#bae6fd'), // cool Atlantic night blue
+      new THREE.Color('#fde68a'), // golden amber star
+      new THREE.Color('#e0f2fe'), // pale ice white
+    ];
+
+    const skyStarsGroup = new THREE.Group();
+    const starPixelRatio = renderer.getPixelRatio();
+
+    const makeTwinkleStarMaterial = (spriteTex: THREE.CanvasTexture, maxPointSize: number) =>
+      new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uPixelRatio: { value: starPixelRatio },
+          uSprite: { value: spriteTex },
+          uMaxSize: { value: maxPointSize },
+        },
+        vertexShader: `
+          attribute float aSize;
+          attribute float aPhase;
+          attribute float aSpeed;
+          attribute vec3 aColor;
+          uniform float uTime;
+          uniform float uPixelRatio;
+          uniform float uMaxSize;
+          varying vec3 vColor;
+          varying float vAlpha;
+
+          void main() {
+            vColor = aColor;
+            float twinkle = 0.58 + 0.42 * sin(uTime * aSpeed + aPhase);
+            vAlpha = 0.45 + 0.55 * twinkle;
+            vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+            float distScale = 160.0 / max(1.0, -mvPosition.z);
+            gl_PointSize = clamp(aSize * (0.82 + 0.28 * twinkle) * uPixelRatio * distScale, 1.5 * uPixelRatio, uMaxSize * uPixelRatio);
+            gl_Position = projectionMatrix * mvPosition;
+          }
+        `,
+        fragmentShader: `
+          uniform sampler2D uSprite;
+          varying vec3 vColor;
+          varying float vAlpha;
+
+          void main() {
+            vec4 tex = texture2D(uSprite, gl_PointCoord);
+            float alpha = tex.a * vAlpha;
+            if (alpha < 0.02) discard;
+            gl_FragColor = vec4(vColor * tex.rgb, alpha);
+          }
+        `,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        fog: false,
+      });
+
+    // Layer 1: 950 fine stars across the upper sky dome + subtle diagonal Milky Way ribbon
+    const FINE_STAR_COUNT = 950;
+    const finePositions = new Float32Array(FINE_STAR_COUNT * 3);
+    const fineColors = new Float32Array(FINE_STAR_COUNT * 3);
+    const fineSizes = new Float32Array(FINE_STAR_COUNT);
+    const finePhases = new Float32Array(FINE_STAR_COUNT);
+    const fineSpeeds = new Float32Array(FINE_STAR_COUNT);
+
+    for (let i = 0; i < FINE_STAR_COUNT; i++) {
+      const isMilkyWay = i < 280;
+      const radius = 152 + nextStarRand() * 22;
+      let azimuth: number;
+      let elevation: number;
+
+      if (isMilkyWay) {
+        // Gentle diagonal star band arching over the stage and sea
+        const t = nextStarRand() * Math.PI * 1.45 - Math.PI * 0.72;
+        azimuth = -Math.PI * 0.65 + t + (nextStarRand() - 0.5) * 0.34;
+        const bandElev = 0.24 + Math.cos(t * 0.85) * 0.62;
+        elevation = THREE.MathUtils.clamp(
+          bandElev + (nextStarRand() - 0.5) * 0.22,
+          0.08,
+          Math.PI * 0.48
+        );
+      } else {
+        azimuth = nextStarRand() * Math.PI * 2;
+        // Bias slightly toward visible mid-sky so plenty of stars frame the stage & moon
+        elevation = 0.06 + Math.pow(nextStarRand(), 1.25) * (Math.PI * 0.44);
+      }
+
+      const cosElev = Math.cos(elevation);
+      finePositions[i * 3] = Math.cos(azimuth) * cosElev * radius;
+      finePositions[i * 3 + 1] = Math.sin(elevation) * radius;
+      finePositions[i * 3 + 2] = Math.sin(azimuth) * cosElev * radius;
+
+      const c = starPalette[Math.floor(nextStarRand() * starPalette.length)];
+      const brightness = isMilkyWay ? 0.65 + nextStarRand() * 0.35 : 0.72 + nextStarRand() * 0.28;
+      fineColors[i * 3] = c.r * brightness;
+      fineColors[i * 3 + 1] = c.g * brightness;
+      fineColors[i * 3 + 2] = c.b * brightness;
+
+      fineSizes[i] = isMilkyWay ? 1.7 + nextStarRand() * 2.1 : 1.9 + nextStarRand() * 2.6;
+      finePhases[i] = nextStarRand() * Math.PI * 2;
+      fineSpeeds[i] = 1.0 + nextStarRand() * 2.4;
+    }
+
+    const fineStarsGeo = new THREE.BufferGeometry();
+    fineStarsGeo.setAttribute('position', new THREE.BufferAttribute(finePositions, 3));
+    fineStarsGeo.setAttribute('aColor', new THREE.BufferAttribute(fineColors, 3));
+    fineStarsGeo.setAttribute('aSize', new THREE.BufferAttribute(fineSizes, 1));
+    fineStarsGeo.setAttribute('aPhase', new THREE.BufferAttribute(finePhases, 1));
+    fineStarsGeo.setAttribute('aSpeed', new THREE.BufferAttribute(fineSpeeds, 1));
+
+    const starFieldMat = makeTwinkleStarMaterial(starDotTex, 7.5);
+    const fineStarsPoints = new THREE.Points(fineStarsGeo, starFieldMat);
+    fineStarsPoints.frustumCulled = false;
+    skyStarsGroup.add(fineStarsPoints);
+
+    // Layer 2: 185 brighter hand-illustrated 4-point twinkling stars (including Cruz del Sur!)
+    const CRUZ_DEL_SUR: [number, number, number][] = [
+      // [azimuthRad, elevationRad, size] high above the right-center horizon behind the stage
+      [-1.12, 0.44, 11.0], // Acrux
+      [-1.16, 0.56, 10.2], // Gacrux
+      [-1.23, 0.50, 9.6], // Mimosa
+      [-1.06, 0.51, 8.8], // Imai
+      [-1.10, 0.48, 6.8], // Ginan (la quinta estrella de la Cruz del Sur)
+    ];
+    const BRIGHT_STAR_COUNT = 180 + CRUZ_DEL_SUR.length;
+    const brightPositions = new Float32Array(BRIGHT_STAR_COUNT * 3);
+    const brightColors = new Float32Array(BRIGHT_STAR_COUNT * 3);
+    const brightSizes = new Float32Array(BRIGHT_STAR_COUNT);
+    const brightPhases = new Float32Array(BRIGHT_STAR_COUNT);
+    const brightSpeeds = new Float32Array(BRIGHT_STAR_COUNT);
+
+    for (let i = 0; i < BRIGHT_STAR_COUNT; i++) {
+      const radius = 156 + nextStarRand() * 14;
+      let azimuth: number;
+      let elevation: number;
+      let starSize: number;
+
+      if (i < CRUZ_DEL_SUR.length) {
+        [azimuth, elevation, starSize] = CRUZ_DEL_SUR[i];
+      } else {
+        azimuth = nextStarRand() * Math.PI * 2;
+        elevation = 0.08 + Math.pow(nextStarRand(), 1.15) * (Math.PI * 0.41);
+        starSize = 5.2 + nextStarRand() * 5.2;
+      }
+
+      const cosElev = Math.cos(elevation);
+      brightPositions[i * 3] = Math.cos(azimuth) * cosElev * radius;
+      brightPositions[i * 3 + 1] = Math.sin(elevation) * radius;
+      brightPositions[i * 3 + 2] = Math.sin(azimuth) * cosElev * radius;
+
+      const c =
+        i < CRUZ_DEL_SUR.length
+          ? new THREE.Color(i === 1 ? '#fde68a' : '#e0f2fe')
+          : starPalette[Math.floor(nextStarRand() * starPalette.length)];
+      brightColors[i * 3] = c.r;
+      brightColors[i * 3 + 1] = c.g;
+      brightColors[i * 3 + 2] = c.b;
+
+      brightSizes[i] = starSize;
+      brightPhases[i] = nextStarRand() * Math.PI * 2;
+      brightSpeeds[i] = 1.4 + nextStarRand() * 2.8;
+    }
+
+    const brightStarsGeo = new THREE.BufferGeometry();
+    brightStarsGeo.setAttribute('position', new THREE.BufferAttribute(brightPositions, 3));
+    brightStarsGeo.setAttribute('aColor', new THREE.BufferAttribute(brightColors, 3));
+    brightStarsGeo.setAttribute('aSize', new THREE.BufferAttribute(brightSizes, 1));
+    brightStarsGeo.setAttribute('aPhase', new THREE.BufferAttribute(brightPhases, 1));
+    brightStarsGeo.setAttribute('aSpeed', new THREE.BufferAttribute(brightSpeeds, 1));
+
+    const brightStarsMat = makeTwinkleStarMaterial(starSparkleTex, 15.0);
+    const brightStarsPoints = new THREE.Points(brightStarsGeo, brightStarsMat);
+    brightStarsPoints.frustumCulled = false;
+    skyStarsGroup.add(brightStarsPoints);
+
+    scene.add(skyStarsGroup);
+
     const pogoRingGeo = new THREE.RingGeometry(4.8, 5.25, 48);
     const pogoRingMat = new THREE.MeshBasicMaterial({
       color: 0xd97706,
@@ -860,10 +1099,10 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
       metalness: 0.4,
     });
 
-    // Base 3D Stage Platform for depth & shadows (raised higher for imposing concert presence)
-    const STAGE_HEIGHT = 2.28;
+    // Base 3D Stage Platform for depth & shadows (bigger & significantly taller so musicians stand clearly above the entire crowd!)
+    const STAGE_HEIGHT = 3.45;
     const stageDeck3D = new THREE.Mesh(
-      new THREE.BoxGeometry(24.6, STAGE_HEIGHT, 9.8),
+      new THREE.BoxGeometry(27.8, STAGE_HEIGHT, 11.2),
       darkWoodMat
     );
     stageDeck3D.position.set(0, STAGE_HEIGHT / 2, 0);
@@ -872,7 +1111,6 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
     stageGroup.add(stageDeck3D);
 
     // 2.5D Illustrated Wooden Stage Planks (from stage_01.png) laid HORIZONTALLY across the ENTIRE stage floor
-    // (3 plank rows from back to front at y = STAGE_HEIGHT so the wooden planks are the actual floor of the whole stage, not a vertical wall!)
     const fallbackCutoutTex = createDontStarveCutoutTexture('fan_a', maxAnisotropy);
     const stageFloorPlankMeshes: THREE.Mesh[] = [];
     const plankFloorMat = new THREE.MeshStandardMaterial({
@@ -883,9 +1121,9 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
       metalness: 0.05,
       side: THREE.DoubleSide,
     });
-    [-3.25, 0, 3.25].forEach((pz, idx) => {
+    [-3.65, 0, 3.65].forEach((pz, idx) => {
       const floorStrip = new THREE.Mesh(
-        new THREE.PlaneGeometry(24.6, 3.45),
+        new THREE.PlaneGeometry(27.8, 3.92),
         plankFloorMat
       );
       floorStrip.rotation.x = -Math.PI / 2;
@@ -895,69 +1133,69 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
       stageFloorPlankMeshes.push(floorStrip);
     });
 
-    // 2.5D Illustrated Steel Truss Arch + Hanging Line-Arrays & Spotlights (raised with the taller stage)
-    const trussArchFrontMesh = makeCutoutMesh(fallbackCutoutTex, 27.4, 15.6, 0.25);
-    trussArchFrontMesh.position.set(0, 0.35, -1.85);
+    // 2.5D Illustrated Steel Truss Arch + Hanging Line-Arrays & Spotlights (scaled up & elevated with the grander stage)
+    const trussArchFrontMesh = makeCutoutMesh(fallbackCutoutTex, 31.2, 18.2, 0.25);
+    trussArchFrontMesh.position.set(0, 0.55, -2.1);
     stageGroup.add(trussArchFrontMesh);
 
-    const trussArchBackMesh = makeCutoutMesh(fallbackCutoutTex, 26.2, 15.0, 0.25);
-    trussArchBackMesh.position.set(0, 0.35, -4.15);
+    const trussArchBackMesh = makeCutoutMesh(fallbackCutoutTex, 29.8, 17.5, 0.25);
+    trussArchBackMesh.position.set(0, 0.55, -4.65);
     stageGroup.add(trussArchBackMesh);
 
-    // 2.5D Illustrated Weathered Cloth Backdrop Banner ("La Renga" Star Telón, raised with the taller stage)
-    const laRengaBackdropMesh = makeCutoutMesh(fallbackCutoutTex, 16.8, 10.4, 0.25);
-    laRengaBackdropMesh.position.set(0, STAGE_HEIGHT + 0.26, -3.75);
+    // 2.5D Illustrated Weathered Cloth Backdrop Banner ("La Renga" Star Telón, larger & elevated)
+    const laRengaBackdropMesh = makeCutoutMesh(fallbackCutoutTex, 19.2, 11.8, 0.25);
+    laRengaBackdropMesh.position.set(0, STAGE_HEIGHT + 0.35, -4.35);
     stageGroup.add(laRengaBackdropMesh);
 
     // 2.5D Illustrated Marshall Amplifier Stacks flanking the wider stage
-    const marshallLeftMesh = makeCutoutMesh(fallbackCutoutTex, 5.5, 5.1, 0.25);
-    marshallLeftMesh.position.set(-8.65, STAGE_HEIGHT, -0.55);
+    const marshallLeftMesh = makeCutoutMesh(fallbackCutoutTex, 6.2, 5.75, 0.25);
+    marshallLeftMesh.position.set(-9.85, STAGE_HEIGHT, -0.65);
     marshallLeftMesh.rotation.y = 0.18;
     stageGroup.add(marshallLeftMesh);
 
-    const marshallRightMesh = makeCutoutMesh(fallbackCutoutTex, 5.5, 5.1, 0.25);
-    marshallRightMesh.position.set(8.65, STAGE_HEIGHT, -0.55);
+    const marshallRightMesh = makeCutoutMesh(fallbackCutoutTex, 6.2, 5.75, 0.25);
+    marshallRightMesh.position.set(9.85, STAGE_HEIGHT, -0.65);
     marshallRightMesh.rotation.y = -0.18;
     stageGroup.add(marshallRightMesh);
 
     // 2.5D Illustrated Wedge Floor Monitors along the wider front edge of the stage
     const wedgeMonitorMeshes: THREE.Mesh[] = [];
-    [-7.2, -3.6, 0.0, 3.6, 7.2].forEach((wx) => {
-      const wm = makeCutoutMesh(fallbackCutoutTex, 2.75, 1.45, 0.25);
-      wm.position.set(wx, STAGE_HEIGHT, 3.85);
+    [-8.2, -4.1, 0.0, 4.1, 8.2].forEach((wx) => {
+      const wm = makeCutoutMesh(fallbackCutoutTex, 3.05, 1.6, 0.25);
+      wm.position.set(wx, STAGE_HEIGHT, 4.55);
       stageGroup.add(wm);
       wedgeMonitorMeshes.push(wm);
     });
 
     // 2.5D Illustrated Microphone Stands (in front of Chizzo & Tete)
-    const micStandChizzoMesh = makeCutoutMesh(fallbackCutoutTex, 1.42, 3.25, 0.25);
-    micStandChizzoMesh.position.set(-2.15, STAGE_HEIGHT, 2.65);
+    const micStandChizzoMesh = makeCutoutMesh(fallbackCutoutTex, 1.58, 3.6, 0.25);
+    micStandChizzoMesh.position.set(-2.4, STAGE_HEIGHT, 3.05);
     stageGroup.add(micStandChizzoMesh);
 
-    const micStandTeteMesh = makeCutoutMesh(fallbackCutoutTex, 1.42, 3.25, 0.25);
-    micStandTeteMesh.position.set(3.85, STAGE_HEIGHT, 2.65);
+    const micStandTeteMesh = makeCutoutMesh(fallbackCutoutTex, 1.58, 3.6, 0.25);
+    micStandTeteMesh.position.set(4.3, STAGE_HEIGHT, 3.05);
     stageGroup.add(micStandTeteMesh);
 
     // 2.5D Illustrated Spare Electric Guitars on Stands (from stage_01.png)
-    const guitarsOnStandMesh = makeCutoutMesh(fallbackCutoutTex, 3.25, 3.95, 0.25);
-    guitarsOnStandMesh.position.set(6.65, STAGE_HEIGHT, 1.35);
+    const guitarsOnStandMesh = makeCutoutMesh(fallbackCutoutTex, 3.6, 4.4, 0.25);
+    guitarsOnStandMesh.position.set(7.6, STAGE_HEIGHT, 1.55);
     guitarsOnStandMesh.rotation.y = -0.22;
     stageGroup.add(guitarsOnStandMesh);
 
     // 2.5D Illustrated Equipment Boxes & Coiled Cables (from stage_01.png)
-    const cableBoxesLeftMesh = makeCutoutMesh(fallbackCutoutTex, 2.95, 1.95, 0.25);
-    cableBoxesLeftMesh.position.set(-9.35, STAGE_HEIGHT, 2.55);
+    const cableBoxesLeftMesh = makeCutoutMesh(fallbackCutoutTex, 3.25, 2.15, 0.25);
+    cableBoxesLeftMesh.position.set(-10.6, STAGE_HEIGHT, 2.85);
     stageGroup.add(cableBoxesLeftMesh);
 
-    const cableBoxesRightMesh = makeCutoutMesh(fallbackCutoutTex, 2.95, 1.95, 0.25);
-    cableBoxesRightMesh.position.set(9.35, STAGE_HEIGHT, 2.55);
+    const cableBoxesRightMesh = makeCutoutMesh(fallbackCutoutTex, 3.25, 2.15, 0.25);
+    cableBoxesRightMesh.position.set(10.6, STAGE_HEIGHT, 2.85);
     stageGroup.add(cableBoxesRightMesh);
 
     // 2.5D Illustrated Metal Crowd Control Barriers ("La Valla" spanning the wider stage front)
     const vallaBarrierMeshes: THREE.Mesh[] = [];
-    [-10.5, -7.0, -3.5, 0, 3.5, 7.0, 10.5].forEach((vx) => {
-      const vm = makeCutoutMesh(fallbackCutoutTex, 3.8, 2.28, 0.25);
-      vm.position.set(vx, 0, 6.25);
+    [-12.0, -8.0, -4.0, 0, 4.0, 8.0, 12.0].forEach((vx) => {
+      const vm = makeCutoutMesh(fallbackCutoutTex, 4.3, 2.35, 0.25);
+      vm.position.set(vx, 0, 7.05);
       stageGroup.add(vm);
       vallaBarrierMeshes.push(vm);
     });
@@ -989,33 +1227,33 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
 
     const necocheaPosterTargets: THREE.Object3D[] = [];
 
-    [-15.8, 15.8].forEach((sx) => {
+    [-17.8, 17.8].forEach((sx) => {
       const screenFrameGroup = new THREE.Group();
-      screenFrameGroup.position.set(sx, 6.65, 0.55);
+      screenFrameGroup.position.set(sx, 7.9, 0.65);
       screenFrameGroup.rotation.y = sx < 0 ? 0.24 : -0.24;
 
       const backing = new THREE.Mesh(
-        new THREE.BoxGeometry(5.9, 5.3, 0.28),
+        new THREE.BoxGeometry(6.6, 5.9, 0.3),
         brushedSteelMat
       );
-      backing.position.set(0, 0, -0.16);
+      backing.position.set(0, 0, -0.17);
       backing.castShadow = true;
       screenFrameGroup.add(backing);
       necocheaPosterTargets.push(backing);
 
       const screenMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(5.5, 4.9),
+        new THREE.PlaneGeometry(6.2, 5.5),
         sideScreenMat
       );
       screenFrameGroup.add(screenMesh);
       necocheaPosterTargets.push(screenMesh);
 
-      [-2.5, 2.5].forEach((lx) => {
+      [-2.8, 2.8].forEach((lx) => {
         const leg = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.14, 0.16, 6.65, 8),
+          new THREE.CylinderGeometry(0.16, 0.18, 7.9, 8),
           brushedSteelMat
         );
-        leg.position.set(lx, -3.325, -0.16);
+        leg.position.set(lx, -3.95, -0.17);
         screenFrameGroup.add(leg);
       });
 
@@ -1026,12 +1264,12 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
     // 4B. 4 CHOPPER MOTORCYCLES PARKED ON THE SIDES OF THE STAGE BELOW/BEHIND THE NECOCHEA SCREENS
     // ============================================================================
     const motoPositions: { x: number; z: number; ry: number }[] = [
-      // Left side of stage (under & behind the Left "La Renga Necochea" screen at x = -15.8)
-      { x: -14.2, z: 1.85, ry: 0.28 },
-      { x: -16.8, z: -0.25, ry: 0.18 },
-      // Right side of stage (under & behind the Right "La Renga Necochea" screen at x = +15.8)
-      { x: 14.2, z: 1.85, ry: -0.28 },
-      { x: 16.8, z: -0.25, ry: -0.18 },
+      // Left side of stage (under & behind the Left "La Renga Necochea" screen at x = -17.8)
+      { x: -16.0, z: 2.05, ry: 0.28 },
+      { x: -18.8, z: -0.25, ry: 0.18 },
+      // Right side of stage (under & behind the Right "La Renga Necochea" screen at x = +17.8)
+      { x: 16.0, z: 2.05, ry: -0.28 },
+      { x: 18.8, z: -0.25, ry: -0.18 },
     ];
     const motorcycleMeshes: THREE.Mesh[] = motoPositions.map(({ x, z, ry }) => {
       const mMesh = makeCutoutMesh(fallbackCutoutTex, 4.35, 2.95, 0.22);
@@ -1042,7 +1280,7 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
     });
 
     // Warm lights illuminating the 4 motorcycles under the Necochea screens
-    [-15.8, 15.8].forEach((mx) => {
+    [-17.8, 17.8].forEach((mx) => {
       const motoLight = new THREE.PointLight(0xff9e44, 12, 16, 1.3);
       motoLight.position.set(mx, 2.8, 2.4);
       stageGroup.add(motoLight);
@@ -1064,13 +1302,13 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
       });
 
     // ============================================================================
-    // 5. TANQUE'S DRUM RISER + THE 4 UPLOADED MUSICIANS (Tanque with his drum kit, Manu, Chizzo, Tete)
+    // 5. TANQUE'S DRUM RISER + THE 4 UPLOADED MUSICIANS (Scaled up & raised for crisp visibility!)
     // ============================================================================
     const drumRiser = new THREE.Mesh(
-      new THREE.CylinderGeometry(3.2, 3.5, 0.72, 16),
+      new THREE.CylinderGeometry(3.6, 3.9, 0.85, 16),
       darkWoodMat
     );
-    drumRiser.position.set(0, STAGE_HEIGHT + 0.36, -1.35);
+    drumRiser.position.set(0, STAGE_HEIGHT + 0.425, -1.55);
     stageGroup.add(drumRiser);
 
     const chizzoFallbackTex = createDontStarveCutoutTexture('chizzo', maxAnisotropy);
@@ -1078,23 +1316,23 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
     const tanqueFallbackTex = createDontStarveCutoutTexture('tanque', maxAnisotropy);
 
     // 1. Voz y Guitarra: CHIZZO (Front Center-Left)
-    const chizzoMesh = makeCutoutMesh(chizzoFallbackTex, 3.55, 4.35);
-    chizzoMesh.position.set(-2.95, STAGE_HEIGHT, 2.05);
+    const chizzoMesh = makeCutoutMesh(chizzoFallbackTex, 4.0, 4.9);
+    chizzoMesh.position.set(-3.35, STAGE_HEIGHT, 2.35);
     stageGroup.add(chizzoMesh);
 
     // 2. Bajo: TETE (Front Center-Right)
-    const teteMesh = makeCutoutMesh(teteFallbackTex, 3.45, 4.25);
-    teteMesh.position.set(3.05, STAGE_HEIGHT, 2.05);
+    const teteMesh = makeCutoutMesh(teteFallbackTex, 3.9, 4.8);
+    teteMesh.position.set(3.45, STAGE_HEIGHT, 2.35);
     stageGroup.add(teteMesh);
 
     // 3. Batería: TANQUE con su propia batería "La Renga" (Center Drum Riser)
-    const tanqueMesh = makeCutoutMesh(tanqueFallbackTex, 4.35, 4.85);
-    tanqueMesh.position.set(0, STAGE_HEIGHT + 0.72, -0.92);
+    const tanqueMesh = makeCutoutMesh(tanqueFallbackTex, 4.9, 5.45);
+    tanqueMesh.position.set(0, STAGE_HEIGHT + 0.85, -1.05);
     stageGroup.add(tanqueMesh);
 
     // 4. Saxo y Armónica: MANU (Stage Left Flank)
-    const manuMesh = makeCutoutMesh(chizzoFallbackTex, 3.0, 4.15);
-    manuMesh.position.set(-6.05, STAGE_HEIGHT, 1.15);
+    const manuMesh = makeCutoutMesh(chizzoFallbackTex, 3.4, 4.65);
+    manuMesh.position.set(-6.85, STAGE_HEIGHT, 1.35);
     stageGroup.add(manuMesh);
 
     let bandSprites: BandCutoutTextures | null = null;
@@ -1137,31 +1375,31 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
-    const fireGeoOuter = new THREE.ConeGeometry(0.48, 2.65, 9);
-    fireGeoOuter.translate(0, 1.325, 0);
-    const fireGeoInner = new THREE.ConeGeometry(0.28, 1.85, 8);
-    fireGeoInner.translate(0, 0.925, 0);
+    const fireGeoOuter = new THREE.ConeGeometry(0.54, 2.95, 9);
+    fireGeoOuter.translate(0, 1.475, 0);
+    const fireGeoInner = new THREE.ConeGeometry(0.32, 2.05, 8);
+    fireGeoInner.translate(0, 1.025, 0);
 
-    [-8.8, -5.3, -1.8, 1.8, 5.3, 8.8].forEach((fx, idx) => {
+    [-9.8, -5.9, -2.0, 2.0, 5.9, 9.8].forEach((fx, idx) => {
       const nozzle = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.18, 0.22, 0.28, 8),
+        new THREE.CylinderGeometry(0.2, 0.24, 0.3, 8),
         brushedSteelMat
       );
-      nozzle.position.set(fx, STAGE_HEIGHT + 0.08, 3.45);
+      nozzle.position.set(fx, STAGE_HEIGHT + 0.08, 4.15);
       stageFireGroup.add(nozzle);
 
       const outer = new THREE.Mesh(fireGeoOuter, outerFlameMat);
-      outer.position.set(fx, STAGE_HEIGHT + 0.16, 3.45);
+      outer.position.set(fx, STAGE_HEIGHT + 0.16, 4.15);
       stageFireGroup.add(outer);
 
       const inner = new THREE.Mesh(fireGeoInner, innerFlameMat);
-      inner.position.set(fx, STAGE_HEIGHT + 0.16, 3.45);
+      inner.position.set(fx, STAGE_HEIGHT + 0.16, 4.15);
       stageFireGroup.add(inner);
 
       fireColumnMeshes.push({ outer, inner, baseX: fx, phase: idx * 1.15 });
     });
-    const stageFireLight = new THREE.PointLight(0xff5500, 0, 26, 1.4);
-    stageFireLight.position.set(0, STAGE_HEIGHT + 2.04, 3.8);
+    const stageFireLight = new THREE.PointLight(0xff5500, 0, 28, 1.4);
+    stageFireLight.position.set(0, STAGE_HEIGHT + 2.2, 4.4);
     stageFireGroup.add(stageFireLight);
     stageFireGroup.visible = false;
     stageGroup.add(stageFireGroup);
@@ -1169,9 +1407,9 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
     // Reward 2: Stadium Volumetric Lasers ("Haces de Luz de Huracán")
     const stadiumLasersGroup = new THREE.Group();
     const laserBeamMeshes: { mesh: THREE.Mesh; phase: number; baseX: number }[] = [];
-    const laserGeo = new THREE.ConeGeometry(3.2, 28, 16, 1, true);
-    laserGeo.translate(0, -14, 0);
-    [-9.2, -5.5, -1.85, 1.85, 5.5, 9.2].forEach((lx, idx) => {
+    const laserGeo = new THREE.ConeGeometry(3.4, 30, 16, 1, true);
+    laserGeo.translate(0, -15, 0);
+    [-10.4, -6.2, -2.1, 2.1, 6.2, 10.4].forEach((lx, idx) => {
       const isAmber = idx % 2 === 0;
       const beamMat = new THREE.MeshBasicMaterial({
         color: isAmber ? 0xf59e0b : 0xef4444,
@@ -1182,7 +1420,7 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
         depthWrite: false,
       });
       const beam = new THREE.Mesh(laserGeo, beamMat);
-      beam.position.set(lx, 11.9, 1.2);
+      beam.position.set(lx, 14.2, 1.3);
       beam.rotation.x = 0.72;
       stadiumLasersGroup.add(beam);
       laserBeamMeshes.push({ mesh: beam, phase: idx * 0.95, baseX: lx });
@@ -1190,15 +1428,15 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
     stadiumLasersGroup.visible = false;
     stageGroup.add(stadiumLasersGroup);
 
-    // Reward 3: Legendary Guest Guitarist on Stage ("Invitado en Tablas: El Carpo")
+    // Reward 3: Legendary Guest Musician on Stage (Solo 1 en Escenario)
     const guestGroup = new THREE.Group();
     const guestTex = createLegendaryGuestTexture(maxAnisotropy);
-    const guestMesh = makeCutoutMesh(guestTex, 3.45, 4.35, 0.22);
-    guestMesh.position.set(6.15, STAGE_HEIGHT, 1.35);
+    const guestMesh = makeCutoutMesh(guestTex, 3.9, 4.9, 0.22);
+    guestMesh.position.set(6.95, STAGE_HEIGHT, 1.55);
     guestMeshRef.current = guestMesh;
     guestGroup.add(guestMesh);
-    const guestSpotLight = new THREE.PointLight(0xfbbf24, 14, 12, 1.3);
-    guestSpotLight.position.set(6.15, STAGE_HEIGHT + 3.04, 2.4);
+    const guestSpotLight = new THREE.PointLight(0xfbbf24, 16, 14, 1.3);
+    guestSpotLight.position.set(6.95, STAGE_HEIGHT + 3.4, 2.7);
     guestGroup.add(guestSpotLight);
     guestGroup.visible = false;
     stageGroup.add(guestGroup);
@@ -1218,12 +1456,12 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
     const PYRO_COUNT = 120;
     const pyroPositions = new Float32Array(PYRO_COUNT * 3);
     const pyroPhases = new Float32Array(PYRO_COUNT);
-    const pyroEmitters = [-15.8, -7.8, 0, 7.8, 15.8];
+    const pyroEmitters = [-17.8, -8.8, 0, 8.8, 17.8];
     for (let p = 0; p < PYRO_COUNT; p++) {
       const emX = pyroEmitters[p % pyroEmitters.length];
       pyroPositions[p * 3] = emX + (Math.random() - 0.5) * 2.2;
-      pyroPositions[p * 3 + 1] = 8.8 + Math.random() * 4.8;
-      pyroPositions[p * 3 + 2] = 0.8 + (Math.random() - 0.5) * 1.4;
+      pyroPositions[p * 3 + 1] = 10.6 + Math.random() * 4.8;
+      pyroPositions[p * 3 + 2] = 0.9 + (Math.random() - 0.5) * 1.4;
       pyroPhases[p] = Math.random() * Math.PI * 2;
     }
     const pyroGeo = new THREE.BufferGeometry();
@@ -1393,9 +1631,9 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
       (vallaTrapoGeo.attributes.position as THREE.BufferAttribute).array
     );
     const vallaTrapoMeshes: THREE.Mesh[] = [];
-    [-8.1, -2.7, 2.7, 8.1].forEach((bx, idx) => {
+    [-9.2, -3.1, 3.1, 9.2].forEach((bx, idx) => {
       const trapoMesh = new THREE.Mesh(vallaTrapoGeo, flagMaterials[idx % flagMaterials.length]);
-      trapoMesh.position.set(bx, 0.08, -4.62);
+      trapoMesh.position.set(bx, 0.08, -3.82);
       scene.add(trapoMesh);
       vallaTrapoMeshes.push(trapoMesh);
     });
@@ -1440,7 +1678,7 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
         // Fallback props stay active if image fails
       });
 
-    const MAX_AGENTS = 560; // 260 + 300 nuevos fanáticos en la playa!
+    const MAX_AGENTS = 1120; // Doble de público: 1.120 fanáticos copando la playa de Necochea!
     const agents: CrowdAgent[] = [];
 
     // 20 Shared Materials for the 20 unique hand-illustrated fans (fans01..fans04 + caballito)
@@ -1487,36 +1725,36 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
 
     let flagCarrierCounter = 0;
 
-    // Pre-compute all 560 (ringIndex, slotInRing) spots and sort them so that:
-    // - With 6 songs (~16 active fans), only 5 fans are at the valla (ringIndex = 0), widely spaced apart!
-    // - As the user adds songs from 6 up to 36, the remaining valla slots and pogo rings progressively fill in.
-    const fansPerRing = 32;
+    // Pre-compute all 1,120 (ringIndex, slotInRing) spots stretched much deeper toward the back of the beach:
+    // - 33 deep, spacious rings (34 fans per ring) extending all the way back across the Necochea sand!
+    // - With 6 songs (~17 active fans), only 6 fans are at the valla (ringIndex = 0), widely spaced apart.
+    const fansPerRing = 34;
     const crowdSlots: { ringIndex: number; slotInRing: number; priority: number }[] = [];
     for (let idx = 0; idx < MAX_AGENTS; idx++) {
       const rIdx = Math.floor(idx / fansPerRing);
       const sIdx = idx % fansPerRing;
-      // Spread horizontal slots using a prime stride (7) so early arrivals are never clumped side-by-side
-      const spreadSlot = (sIdx * 7) % fansPerRing;
+      // Spread horizontal slots using a coprime stride (11, gcd(11, 34) = 1) so early arrivals are never clumped side-by-side
+      const spreadSlot = (sIdx * 11) % fansPerRing;
       let priority = 0;
 
       if (rIdx === 0) {
-        // Front valla row: only 5 early fans (every 6th slot) arrive for the initial 6-song setlist;
-        // the other 27 valla slots arrive progressively as the setlist grows from 10 to 36 songs.
+        // Front valla row: only 6 early fans (every 6th slot) arrive for the initial 6-song setlist;
+        // the other 28 valla slots pack in as the setlist grows from 10 to 36 songs.
         if (sIdx % 6 === 0) {
-          priority = (sIdx / 6) * 2.5; // 5 fans in the first 16
+          priority = (sIdx / 6) * 2.4; // 6 fans in the first 17
         } else {
-          priority = 38 + sIdx * 11.5; // Fills in gradually between song 10 and song 36
+          priority = 36 + sIdx * 9.5;
         }
       } else if (rIdx >= 1 && rIdx <= 4) {
         // Mid-front rings: sparse early presence (~11 fans at 6 songs), filling out later
-        if (sIdx % 8 === 0) {
-          priority = 4 + rIdx * 3.2 + (sIdx / 8) * 3.5;
+        if (sIdx % 12 === 0) {
+          priority = 4 + rIdx * 3.1 + (sIdx / 12) * 3.2;
         } else {
-          priority = 28 + rIdx * 24 + sIdx * 8.5;
+          priority = 28 + rIdx * 20 + sIdx * 7.2;
         }
       } else {
-        // Deeper beach rings fill out as the Banquete grows toward 36 songs
-        priority = 65 + rIdx * 22 + sIdx * 6.5;
+        // Deeper beach rings stretch far toward the back as the Banquete grows toward 36 songs
+        priority = 62 + rIdx * 17 + sIdx * 5.2;
       }
 
       crowdSlots.push({
@@ -1536,12 +1774,13 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
         isShoulderRider ? shoulderRiderFanGeo : standardFanGeo,
         fanVariantMaterials[fanVariantIndex]
       );
-      fanMesh.castShadow = true;
+      // Cast shadows on front/mid fans only to keep smooth 60fps with 1,120 crowd cutouts
+      fanMesh.castShadow = i < 360;
 
-      const spawnAngle = ((i / MAX_AGENTS) - 0.36) * Math.PI * 0.92;
-      const spawnDist = 24 + (i % 14) * 2.1;
-      const startX = Math.max(-14.5, Math.sin(spawnAngle) * spawnDist);
-      const startZ = Math.cos(spawnAngle) * spawnDist - 1;
+      const spawnAngle = ((i / MAX_AGENTS) - 0.36) * Math.PI * 0.94;
+      const spawnDist = 66 + (i % 18) * 2.4;
+      const startX = Math.max(-14.5, Math.min(22.0, Math.sin(spawnAngle) * spawnDist));
+      const startZ = Math.cos(spawnAngle) * spawnDist + 4;
 
       const assignedSlot = crowdSlots[i];
       const ringIndex = assignedSlot.ringIndex;
@@ -1549,19 +1788,24 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
       const angleInRing =
         (slotInRing / fansPerRing) * Math.PI * 1.48 -
         Math.PI * 0.70 +
-        (ringIndex % 2) * 0.045;
-      const radiusToStage = 2.2 + ringIndex * 0.88 + (Math.random() - 0.5) * 0.65;
+        (ringIndex % 2) * 0.042;
+      // Wide, breathable backward depth spacing so the 1,120 fans stretch deep along the beach without clumping
+      const radiusToStage = 2.65 + ringIndex * 1.28 + (Math.random() - 0.5) * 1.3;
       const targetX = Math.max(
-        -14.2,
-        Math.sin(angleInRing) * radiusToStage * 1.52
+        -14.4,
+        Math.min(
+          20.0,
+          Math.sin(angleInRing) * (9.5 + ringIndex * 0.58) * 1.36 + (Math.random() - 0.5) * 1.35
+        )
       );
-      const targetZ = -3.8 + Math.cos(angleInRing * 0.5) * radiusToStage + ringIndex * 0.32;
+      const targetZ =
+        -3.25 + Math.cos(angleInRing * 0.5) * radiusToStage + ringIndex * 0.62;
 
-      // Equip fans in the mid/back pogo (never in the first 30 early fans or right on the front valla ring 0) with Banderas de Palo
+      // Equip fans in the mid/back pogo with Banderas de Palo (balanced density for 1,120 fans)
       const hasFlag =
-        i >= 30 &&
+        i >= 36 &&
         ringIndex >= 1 &&
-        i % 6 === 0 &&
+        i % 10 === 0 &&
         fanVariantIndex !== 8 &&
         fanVariantIndex !== 0 &&
         fanVariantIndex !== 16;
@@ -1575,14 +1819,14 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
         flagMesh = new THREE.Mesh(sharedWaveGeo, poleFlagMaterials[poleFlagIdx]);
         // Position the base of the wooden pole (0,0,0) right at the fan's hands!
         flagMesh.position.set(0.427, 1.50, 0.08);
-        flagMesh.castShadow = true;
+        flagMesh.castShadow = i < 360;
         fanMesh.add(flagMesh);
       }
 
       const baseScale = 0.93 + (i % 5) * 0.0485;
       fanMesh.scale.set(baseScale, baseScale, baseScale);
       fanMesh.position.set(startX, 0, startZ);
-      fanMesh.visible = i < 16;
+      fanMesh.visible = i < 17;
       scene.add(fanMesh);
 
       agents.push({
@@ -1592,7 +1836,7 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
         startZ,
         targetX,
         targetZ,
-        progress: i < 16 ? 1 : 0,
+        progress: i < 17 ? 1 : 0,
         speed: 0.25 + (i % 5) * 0.06,
         phase: i * 0.73,
         hasFlag,
@@ -1671,20 +1915,20 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
         const isPortrait = camera.aspect < 0.85;
         if (preset === 'general') {
           _camTargetPos.set(
-            isPortrait ? 0 : 2.5,
-            isPortrait ? 11.4 : 9.6,
-            isPortrait ? 31.5 : 22
+            isPortrait ? 0 : 2.8,
+            isPortrait ? 13.5 : 11.2,
+            isPortrait ? 36.5 : 26.5
           );
-          _camLookAt.set(isPortrait ? 0 : -1.5, 3.6, -6);
+          _camLookAt.set(isPortrait ? 0 : -1.5, 4.8, -6.5);
         } else if (preset === 'pogo') {
-          _camTargetPos.set(0, 4.1, isPortrait ? 12.0 : 7.8);
-          _camLookAt.set(0, 4.1, -11);
+          _camTargetPos.set(0, 4.6, isPortrait ? 14.5 : 10.2);
+          _camLookAt.set(0, 5.4, -11);
         } else if (preset === 'stage') {
-          _camTargetPos.set(0, 5.0, isPortrait ? 6.5 : -1.2);
-          _camLookAt.set(0, 4.4, -12.0);
+          _camTargetPos.set(0, 6.4, isPortrait ? 8.5 : 0.6);
+          _camLookAt.set(0, 5.8, -11.5);
         } else if (preset === 'entrance') {
-          _camTargetPos.set(-16, 7.4, isPortrait ? 24.5 : 18);
-          _camLookAt.set(-2, 3.2, -6);
+          _camTargetPos.set(-17, 8.8, isPortrait ? 28.0 : 21.5);
+          _camLookAt.set(-2, 4.4, -6);
         }
 
         camera.position.x = THREE.MathUtils.damp(camera.position.x, _camTargetPos.x, 3.5, delta);
@@ -1723,18 +1967,18 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
         db.mesh.rotation.z = Math.sin(elapsed * 2.1 + db.phase) * 0.045;
       }
 
-      // Progressive crowd curve:
+      // Progressive crowd curve (doubled capacity to 1,120 fans):
       // - 0 songs -> 0 fans
-      // - 6 songs -> 16 fans total (only 5 spaced-out fans at the valla + 11 in the sand)
-      // - 18 songs -> ~130 fans
-      // - 36 songs -> all 560 fans filling the valla and beach pogo
+      // - 6 songs -> ~17 fans total (only 6 spaced-out fans at the valla + 11 in the sand)
+      // - 18 songs -> ~200 fans
+      // - 36 songs -> all 1,120 fans packing the valla and beach pogo
       const songRatio = THREE.MathUtils.clamp(count / 36, 0, 1);
       const activeCrowdCount =
         count <= 0
           ? 0
           : Math.min(
               MAX_AGENTS,
-              Math.max(4, Math.round(4 + Math.pow(songRatio, 2.15) * (MAX_AGENTS - 4)))
+              Math.max(4, Math.round(4 + Math.pow(songRatio, 2.5) * (MAX_AGENTS - 4)))
             );
 
       const isAgitando = flareActiveRef.current;
@@ -1838,11 +2082,16 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
         posAttr.needsUpdate = true;
       }
 
-      // Shimmering Moon glow halo in the night sky
+      // Shimmering Moon glow halo & twinkling starry night sky
       moonHaloMat.opacity = 0.74 + Math.sin(elapsed * 2.1) * 0.16;
       const haloScale = 1.0 + Math.sin(elapsed * 1.5) * 0.045;
       moonHaloMesh.scale.set(haloScale, haloScale, 1);
       moonMat.emissiveIntensity = 0.68 + Math.sin(elapsed * 2.1) * 0.14;
+
+      skyStarsGroup.position.set(camera.position.x, 0, camera.position.z);
+      skyStarsGroup.rotation.y = elapsed * 0.0025;
+      starFieldMat.uniforms.uTime.value = elapsed;
+      brightStarsMat.uniforms.uTime.value = elapsed;
 
       // Subtle wind sway on the stage backdrop telón
       laRengaBackdropMesh.rotation.z = Math.sin(elapsed * 1.4) * 0.015;
@@ -1897,7 +2146,7 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
       chizzoMesh.position.y = STAGE_HEIGHT + Math.abs(Math.sin(elapsed * 5.2)) * 0.12;
       chizzoMesh.rotation.z = Math.sin(elapsed * 2.4) * 0.04;
 
-      teteMesh.position.x = 3.05 + Math.sin(elapsed * 1.25) * 1.35;
+      teteMesh.position.x = 3.45 + Math.sin(elapsed * 1.25) * 1.45;
       teteMesh.position.y = STAGE_HEIGHT + Math.abs(Math.cos(elapsed * 6.2)) * 0.18;
       teteMesh.rotation.z = Math.cos(elapsed * 3.0) * 0.05;
 
@@ -2008,8 +2257,8 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
           const cycle = (elapsed * 1.8 + pyroPhases[p]) % 3.2;
           const norm = cycle / 3.2;
           const px = emX + Math.sin(p * 1.7 + elapsed * 2.0) * (0.4 + norm * 1.6);
-          const py = 9.3 + Math.sin(norm * Math.PI) * 4.2 - norm * 1.8;
-          const pz = 0.8 + Math.cos(p * 2.3) * (0.3 + norm * 0.9);
+          const py = 11.2 + Math.sin(norm * Math.PI) * 4.5 - norm * 1.8;
+          const pz = 0.9 + Math.cos(p * 2.3) * (0.3 + norm * 0.9);
           pAttr.setXYZ(p, px, py, pz);
         }
         pAttr.needsUpdate = true;
@@ -2091,6 +2340,12 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
       domEl.removeEventListener('pointerup', handlePointerUp);
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
+      fineStarsGeo.dispose();
+      brightStarsGeo.dispose();
+      starFieldMat.dispose();
+      brightStarsMat.dispose();
+      starDotTex.dispose();
+      starSparkleTex.dispose();
       controls.dispose();
       renderer.dispose();
     };

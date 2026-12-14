@@ -3,7 +3,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   Flame,
   Music,
-  Swords,
   Ticket,
   Sparkles,
   ChevronRight,
@@ -35,12 +34,12 @@ const TETE_STEP_POSES: {
   },
   {
     url: '/assets/aistudio/Capa_3_5dcd228c.png',
-    alt: 'Tete festejando con pulgares arriba en Oráculo y Duelos',
+    alt: 'Tete festejando los 5 invitados del Camarín',
     clipPath: 'inset(0 8% 0 0)',
   },
   {
     url: '/assets/aistudio/Capa_4_8f490b5a.png',
-    alt: 'Tete pensando los efectos del escenario en la Playa 3D',
+    alt: 'Tete mostrando las cámaras y el Ranking del Banquete',
     clipPath: 'inset(0 0 0 18%)',
   },
 ];
@@ -55,7 +54,7 @@ interface BanqueteOnboardingModalProps {
   onSaveProfile: (alias: string, title: string) => void;
   onClose: () => void;
   onOpenBuilder: () => void;
-  onOpenOracle: () => void;
+  onOpenCamarin: () => void;
   onAutoFillDemo: () => void;
 }
 
@@ -71,7 +70,7 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
   onSaveProfile,
   onClose,
   onOpenBuilder,
-  onOpenOracle,
+  onOpenCamarin,
   onAutoFillDemo,
 }) => {
   const [stepIdx, setStepIdx] = useState<number>(0);
@@ -277,17 +276,17 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
                 <div className="sketch-card rounded p-4 border border-[#3a2c24] bg-[#191310] flex flex-col justify-between">
                   <div>
                     <div className="w-9 h-9 rounded bg-[#261816] border border-[#dc2626]/40 flex items-center justify-center text-[#ef4444] mb-3">
-                      <Swords className="w-5 h-5" />
+                      <Sparkles className="w-5 h-5" />
                     </div>
                     <h3 className="text-base font-rock tracking-wide text-[#f5efe2]">
-                      3. Jugá al Oráculo y Duelos
+                      3. Subí un Invitado y Compartí
                     </h3>
                     <p className="mt-1.5 text-xs text-[#a89984] leading-relaxed">
-                      Adiviná qué temas tocó La Renga en recitales reales históricos o batallá con el puntaje de tu Setlist para ganar <strong className="text-[#f5efe2]">entradas coleccionables y efectos 3D</strong>.
+                      Al sumar temas desbloqueás a los <strong className="text-[#f5efe2]">5 invitados leyenda</strong> y efectos 3D, generás tu entrada del Banquete y compartís tu lista.
                     </p>
                   </div>
                   <div className="mt-4 pt-3 border-t border-[#2a201b] text-[11px] font-mono text-[#f59e0b]">
-                    Hasta 10.000 PTS de mística renguera
+                    Solo 1 invitado a la vez en escenario
                   </div>
                 </div>
               </div>
@@ -356,31 +355,35 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
               </div>
             )}
 
-            {/* STEP 3 CONTENT: ORÁCULO & DUELO DE SETLISTS */}
+            {/* STEP 3 CONTENT: CAMARÍN & 5 INVITADOS */}
             {stepIdx === 2 && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="sketch-card rounded p-5 border border-[#3a2c24] bg-[#191310] flex flex-col justify-between">
                   <div>
                     <span className="px-2 py-0.5 text-[10px] font-mono uppercase bg-[#2b1f14] text-[#f59e0b] border border-[#f59e0b]/30 rounded">
-                      MODO 1 · DEDUCCIÓN HISTÓRICA
+                      5 INVITADOS · SOLO 1 EN ESCENARIO
                     </span>
                     <h3 className="mt-2.5 text-xl font-rock tracking-wide text-[#f5efe2]">
-                      El Oráculo de los Shows Reales
+                      Camarín del Rock Nacional
                     </h3>
                     <p className="mt-1.5 text-xs text-[#a89984] leading-relaxed">
-                      Elegí un banquete real mítico (<strong className="text-[#f5efe2]">Huracán 1999, Autódromo 2007, Potrero 2018 o Necochea 2024</strong>) y adiviná los 6 momentos clave del show real, o compará tus 36 temas contra la lista oficial que sonó esa noche.
+                      Sumando canciones a tu lista desbloqueás a{' '}
+                      <strong className="text-[#f5efe2]">
+                        El Carpo (6), Pato Fontanet (12), El Pity (18), Mollo (26) y El Indio (36)
+                      </strong>
+                      . Entrá al Camarín y elegí cuál sube al escenario con la banda.
                     </p>
                   </div>
                   <div className="mt-4 pt-3 border-t border-[#2a201b] flex items-center justify-between text-xs">
-                    <span className="text-[#c5b8a5] font-mono">4 Recitales Históricos</span>
+                    <span className="text-[#c5b8a5] font-mono">Progreso directo por temas</span>
                     <button
                       onClick={() => {
                         onClose();
-                        onOpenOracle();
+                        onOpenCamarin();
                       }}
                       className="text-[#f59e0b] hover:underline font-semibold cursor-pointer"
                     >
-                      Probar el Oráculo →
+                      Abrir Camarín →
                     </button>
                   </div>
                 </div>
@@ -388,38 +391,39 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
                 <div className="sketch-card rounded p-5 border border-[#3a2c24] bg-[#191310] flex flex-col justify-between">
                   <div>
                     <span className="px-2 py-0.5 text-[10px] font-mono uppercase bg-[#2b1814] text-[#ef4444] border border-[#ef4444]/30 rounded">
-                      MODO 2 · BATALLA EN 5 RONDAS
+                      EFECTOS EN VIVO 3D
                     </span>
                     <h3 className="mt-2.5 text-xl font-rock tracking-wide text-[#f5efe2]">
-                      Duelo de Setlists (Mano a Mano)
+                      Fuego, Luces y Chispas Doradas
                     </h3>
                     <p className="mt-1.5 text-xs text-[#a89984] leading-relaxed">
-                      Tu lista de 36 canciones se mide en 5 rubros (<strong className="text-[#f5efe2]">Apertura/Cierre, Viaje por los Discos, Pogo, Joyas de Culto y Puntaje Total</strong>) contra rivales históricos o playlists de otros usuarios.
+                      También se destraban automáticamente al llegar a{' '}
+                      <strong className="text-[#f5efe2]">10, 20 y 30 temas</strong> en tu lista. Podés prenderlos o apagarlos directo desde la barra de abajo mientras mirás la playa 3D.
                     </p>
                   </div>
                   <div className="mt-4 pt-3 border-t border-[#2a201b] flex items-center justify-between text-xs">
-                    <span className="text-[#c5b8a5] font-mono">Desbloquea Fuego y Luces 3D</span>
+                    <span className="text-[#c5b8a5] font-mono">10 · 20 · 30 canciones</span>
                     <button
                       onClick={() => {
                         onClose();
-                        onOpenOracle();
+                        onOpenCamarin();
                       }}
                       className="text-[#ef4444] hover:underline font-semibold cursor-pointer"
                     >
-                      Ir a los Duelos →
+                      Ver Efectos →
                     </button>
                   </div>
                 </div>
               </div>
             )}
 
-            {/* STEP 4 CONTENT: CONTROLES DE LA PLAYA 3D Y EFECTOS */}
+            {/* STEP 4 CONTENT: CONTROLES DE LA PLAYA 3D Y COMPARTIR */}
             {stepIdx === 3 && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="sketch-card rounded p-4 border border-[#3a2c24] bg-[#191310]">
                   <div className="flex items-center gap-2 text-xs font-mono text-[#f59e0b] mb-2">
                     <Compass className="w-4 h-4 text-[#f59e0b]" />
-                    <span>BARRA INFERIOR DE CONTROLES</span>
+                    <span>BARRA INFERIOR DE LA PLAYA 3D</span>
                   </div>
                   <h3 className="text-base font-semibold text-[#f5efe2]">
                     Cámaras, Agite y Modo Cine
@@ -428,19 +432,19 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#ef4444] shrink-0" />
                       <span>
-                        <strong className="text-[#f5efe2]">4 Cámaras rápidas:</strong> Playa &amp; Mar, Pantallas &amp; Batería, Olla del Pogo y Costa &amp; Olas.
+                        <strong className="text-[#f5efe2]">4 Cámaras rápidas:</strong> Playa &amp; Mar, Escenario, Olla del Pogo y Costa &amp; Olas.
                       </span>
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#ef4444] shrink-0" />
                       <span>
-                        <strong className="text-[#f5efe2]">Botón ¡Agitar! y Reproductor In-App:</strong> Enciende las bengalas del campo, acelera el pogo y escuchá los previews oficiales de tu lista.
+                        <strong className="text-[#f5efe2]">Botón ¡Agitar! y Escuchar:</strong> Acelera el pogo de la valla y reproducí los previews oficiales de tu lista.
                       </span>
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#ef4444] shrink-0" />
                       <span>
-                        <strong className="text-[#f5efe2]">Tecla H (Modo Cine):</strong> Oculta o muestra el panel de controles para disfrutar el escenario limpio.
+                        <strong className="text-[#f5efe2]">Modo Cine (Tecla H):</strong> Oculta los controles de abajo para ver el escenario limpio.
                       </span>
                     </li>
                   </ul>
@@ -449,28 +453,14 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
                 <div className="sketch-card rounded p-4 border border-[#3a2c24] bg-[#191310]">
                   <div className="flex items-center gap-2 text-xs font-mono text-[#f59e0b] mb-2">
                     <Ticket className="w-4 h-4 text-[#ef4444]" />
-                    <span>VITRINA Y 4 EFECTOS ESCÉNICOS 3D</span>
+                    <span>TU ENTRADA &amp; RANKING</span>
                   </div>
                   <h3 className="text-base font-semibold text-[#f5efe2]">
-                    Encendé el Escenario a tu gusto
+                    Guardá y compartí tu Banquete
                   </h3>
                   <p className="mt-1.5 text-xs text-[#a89984] leading-relaxed">
-                    Desde la barra inferior podés activar o desactivar en tiempo real los <strong className="text-[#f5efe2]">4 efectos especiales del escenario</strong>:
+                    Cuando termines tu lista, emití tu <strong className="text-[#f5efe2]">Entrada del Banquete</strong> para aparecer en el Ranking Mundial o tocá <strong className="text-[#f59e0b]">Compartir</strong> arriba a la derecha para enviarle el link a tus amigos.
                   </p>
-                  <div className="mt-2.5 grid grid-cols-2 gap-2 text-xs">
-                    <div className="px-2.5 py-1.5 rounded bg-[#120e0c] border border-[#2e231d] text-[#f59e0b]">
-                      ★ Fuego en la Valla
-                    </div>
-                    <div className="px-2.5 py-1.5 rounded bg-[#120e0c] border border-[#2e231d] text-[#f59e0b]">
-                      ★ Luces de Huracán
-                    </div>
-                    <div className="px-2.5 py-1.5 rounded bg-[#120e0c] border border-[#2e231d] text-[#f59e0b]">
-                      ★ Invitado Leyenda
-                    </div>
-                    <div className="px-2.5 py-1.5 rounded bg-[#120e0c] border border-[#2e231d] text-[#f59e0b]">
-                      ★ Chispas Doradas
-                    </div>
-                  </div>
                 </div>
               </div>
             )}

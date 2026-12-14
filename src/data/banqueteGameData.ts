@@ -61,6 +61,7 @@ export interface GuestMusicianTier {
   nickname: string;
   bandOrigin: string;
   instrument: string;
+  requiredSongs: number;
   minScore: number;
   assetUrl: string;
   iconicSongHint: string;
@@ -70,22 +71,22 @@ export interface GuestMusicianTier {
 
 /**
  * Los 5 Grandes Invitados del Rock Nacional para el Banquete.
- * REGLA DE ESCENARIO: Cada uno tiene su propio requisito de desbloqueo,
- * pero SOLO 1 INVITADO puede subir al escenario 3D a la vez.
+ * REGLA SIMPLE: Se desbloquean sumando temas a tu Setlist (6, 12, 18, 26 y 36).
+ * SOLO 1 INVITADO puede subir al escenario 3D a la vez.
  */
 export const GUEST_MUSICIANS_BY_SCORE: GuestMusicianTier[] = [
   {
     id: 'guest_carpo',
     name: 'Norberto "Pappo" Napolitano',
     nickname: 'El Carpo',
-    bandOrigin: 'Pappo\'s Blues / Riff',
+    bandOrigin: "Pappo's Blues / Riff",
     instrument: 'Guitarra Gibson Les Paul',
-    minScore: 2000,
+    requiredSongs: 6,
+    minScore: 1000,
     assetUrl: '/assets/aistudio/Carpo_01_619377f6.png',
     iconicSongHint: 'Hey Hey, My My / El Hombre Suburbano',
-    unlockConditionLabel:
-      'Alcanzar 2.000 PTS en tu Banquete (Hermano mayor de ruta, habilitado de base)',
-    unlockShortHint: '2.000 PTS (Habilitado)',
+    unlockConditionLabel: '6 temas en tu lista (Desbloqueado desde el arranque)',
+    unlockShortHint: '6 temas (Inicial)',
   },
   {
     id: 'guest_pato',
@@ -93,12 +94,12 @@ export const GUEST_MUSICIANS_BY_SCORE: GuestMusicianTier[] = [
     nickname: 'Pato Fontanet',
     bandOrigin: 'Callejeros / Don Osvaldo',
     instrument: 'Voz Invitada & Micrófono con Pañuelo',
-    minScore: 5000,
+    requiredSongs: 12,
+    minScore: 3000,
     assetUrl: '/assets/aistudio/pato_d92eb5aa.png',
     iconicSongHint: 'El viento que todo empuja / Hablando de la libertad',
-    unlockConditionLabel:
-      'Superar 5.000 PTS en tu Banquete o incluir al menos 4 Baladas / Himnos en tu lista',
-    unlockShortHint: '5.000 PTS o 4 Baladas/Himnos',
+    unlockConditionLabel: 'Sumar 12 canciones en tu Setlist',
+    unlockShortHint: '12 temas en tu lista',
   },
   {
     id: 'guest_pity',
@@ -106,12 +107,12 @@ export const GUEST_MUSICIANS_BY_SCORE: GuestMusicianTier[] = [
     nickname: 'El Pity',
     bandOrigin: 'Viejas Locas / Intoxicados',
     instrument: 'Voz Invitada & Rocanrol Barrial',
-    minScore: 6200,
+    requiredSongs: 18,
+    minScore: 4500,
     assetUrl: '/assets/aistudio/pity_017e7b15.png',
     iconicSongHint: 'Somos los mismos de siempre / Buseca y vino tinto',
-    unlockConditionLabel:
-      'Incluir al menos 4 Joyas de Culto (Lados B) en tu lista, superar 6.200 PTS o resolver 1 fecha del Oráculo',
-    unlockShortHint: '4 Joyas de Culto o 1 Oráculo',
+    unlockConditionLabel: 'Sumar 18 canciones en tu Setlist (mitad del show)',
+    unlockShortHint: '18 temas en tu lista',
   },
   {
     id: 'guest_mollo',
@@ -119,12 +120,12 @@ export const GUEST_MUSICIANS_BY_SCORE: GuestMusicianTier[] = [
     nickname: 'Mollo',
     bandOrigin: 'Divididos / Sumo',
     instrument: 'Guitarra Gibson SG & Voz',
-    minScore: 7500,
+    requiredSongs: 26,
+    minScore: 6500,
     assetUrl: '/assets/aistudio/Mollo_01_c733651c.png',
     iconicSongHint: 'Balada del diablo y la muerte / El final es en donde partí',
-    unlockConditionLabel:
-      'Superar 7.500 PTS en tu Banquete o ganar al menos 1 Duelo de Setlists',
-    unlockShortHint: '7.500 PTS o ganar 1 Duelo',
+    unlockConditionLabel: 'Sumar 26 canciones en tu Setlist',
+    unlockShortHint: '26 temas en tu lista',
   },
   {
     id: 'guest_indio',
@@ -132,76 +133,61 @@ export const GUEST_MUSICIANS_BY_SCORE: GuestMusicianTier[] = [
     nickname: 'El Indio',
     bandOrigin: 'Patricio Rey / Los Fundamentalistas',
     instrument: 'Voz Mítica & Mística de Estadio',
-    minScore: 8500,
+    requiredSongs: 36,
+    minScore: 8000,
     assetUrl: '/assets/aistudio/Indio_01_540c217e.png',
     iconicSongHint: 'Panic Show / El rito de las 36 canciones',
-    unlockConditionLabel:
-      'Completar las 36 canciones con 8.500+ PTS o derrotar a "El Oráculo de Mataderos" en Duelo',
-    unlockShortHint: '36 temas + 8.500 PTS o Jefe Final',
+    unlockConditionLabel: 'Completar el Banquete de 36 canciones',
+    unlockShortHint: '36 temas (Banquete Completo)',
   },
 ];
+
+export const STAGE_EFFECT_REQUIRED_SONGS: Record<StageUnlockableId, number> = {
+  guest_musician: 6,
+  stage_fire: 10,
+  stadium_lasers: 20,
+  golden_pyro: 30,
+};
+
+export function evaluateStageEffectUnlock(
+  effectId: StageUnlockableId,
+  songCount: number
+): { unlocked: boolean; requiredSongs: number; progressText: string } {
+  const requiredSongs = STAGE_EFFECT_REQUIRED_SONGS[effectId] ?? 6;
+  const unlocked = songCount >= requiredSongs;
+  return {
+    unlocked,
+    requiredSongs,
+    progressText: unlocked
+      ? 'Desbloqueado'
+      : `Faltan ${requiredSongs - songCount} temas (${songCount}/${requiredSongs})`,
+  };
+}
 
 export function evaluateGuestUnlockStatus(
   guestId: GuestMusicianId,
   setlist: LaRengaSong[],
-  totalScore: number,
-  solvedOracleIds: string[],
-  defeatedRivalIds: string[]
-): { unlocked: boolean; progressText: string } {
-  switch (guestId) {
-    case 'guest_carpo': {
-      const unlocked = totalScore >= 2000 || setlist.length >= 1;
-      return {
-        unlocked,
-        progressText: unlocked
-          ? '¡Desbloqueado y listo para zapar!'
-          : `${totalScore.toLocaleString('es-AR')} / 2.000 PTS`,
-      };
-    }
-    case 'guest_pato': {
-      const balladsAndAnthems = setlist.filter(
-        (s) => s.energy === 'balada' || s.energy === 'himno'
-      ).length;
-      const unlocked = totalScore >= 5000 || balladsAndAnthems >= 4;
-      return {
-        unlocked,
-        progressText: unlocked
-          ? '¡Desbloqueado para subir a cantar!'
-          : `Puntos: ${totalScore.toLocaleString('es-AR')}/5.000 · Baladas/Himnos: ${balladsAndAnthems}/4`,
-      };
-    }
-    case 'guest_pity': {
-      const cultGems = setlist.filter((s) => s.rarity === 3 || s.energy === 'oculto').length;
-      const unlocked =
-        cultGems >= 4 || totalScore >= 6200 || solvedOracleIds.length >= 1;
-      return {
-        unlocked,
-        progressText: unlocked
-          ? '¡Desbloqueado para copar el micrófono!'
-          : `Joyas de Culto: ${cultGems}/4 · Oráculos: ${solvedOracleIds.length}/1`,
-      };
-    }
-    case 'guest_mollo': {
-      const unlocked = totalScore >= 7500 || defeatedRivalIds.length >= 1;
-      return {
-        unlocked,
-        progressText: unlocked
-          ? '¡Desbloqueado con su Gibson SG!'
-          : `Puntos: ${totalScore.toLocaleString('es-AR')}/7.500 · Duelos ganados: ${defeatedRivalIds.length}/1`,
-      };
-    }
-    case 'guest_indio': {
-      const beatBoss = defeatedRivalIds.includes('rival-oraculo-mataderos');
-      const unlocked =
-        (setlist.length === 36 && totalScore >= 8500) || beatBoss;
-      return {
-        unlocked,
-        progressText: unlocked
-          ? '¡Leyenda Suprema desbloqueada!'
-          : `Temas: ${setlist.length}/36 · Puntos: ${totalScore.toLocaleString('es-AR')}/8.500`,
-      };
-    }
-  }
+  _totalScore = 0,
+  _solvedOracleIds: string[] = [],
+  _defeatedRivalIds: string[] = []
+): { unlocked: boolean; requiredSongs: number; progressText: string } {
+  const tier =
+    GUEST_MUSICIANS_BY_SCORE.find((g) => g.id === guestId) ||
+    GUEST_MUSICIANS_BY_SCORE[0];
+  const songCount = setlist.length;
+  const unlocked =
+    guestId === 'guest_carpo'
+      ? songCount >= 1
+      : songCount >= tier.requiredSongs;
+  const remaining = Math.max(0, tier.requiredSongs - songCount);
+
+  return {
+    unlocked,
+    requiredSongs: tier.requiredSongs,
+    progressText: unlocked
+      ? 'Desbloqueado · Listo para subir'
+      : `Faltan ${remaining} temas (${songCount}/${tier.requiredSongs})`,
+  };
 }
 
 export function getSelectedGuestTier(
@@ -332,35 +318,35 @@ export const BONUS_CULT_SONGS: LaRengaSong[] = [
 export const STAGE_UNLOCKABLES: StageUnlockable[] = [
   {
     id: 'stage_fire',
-    name: 'Lanzallamas de Valla & Escenario',
+    name: 'Lanzallamas de Escenario',
     subtitle: '6 columnas de fuego vivo frente a Chizzo, Tete y Tanque',
-    requirementText: 'Superar 7.500 pts en tu Banquete o ganar 1 Duelo de Setlists',
+    requirementText: 'Se desbloquea al llegar a 10 temas en tu Setlist',
     effectDescription:
-      'Enciende 6 bocas de fuego real en el borde delantero del escenario que lanzan llamaradas al agitar o sonar un pogo.',
+      'Enciende 6 bocas de fuego en el borde del escenario que reaccionan al ritmo del pogo.',
   },
   {
     id: 'stadium_lasers',
-    name: 'Haces de Luz de Huracán',
+    name: 'Luces de Huracán',
     subtitle: 'Reflectores aéreos cruzando el cielo nocturno de Necochea',
-    requirementText: 'Adivinar al menos 4 hitos en cualquier fecha del Oráculo o ganar 2 Duelos',
+    requirementText: 'Se desbloquea al llegar a 20 temas en tu Setlist',
     effectDescription:
-      'Suma haces lumínicos volumétricos ámbar y carmesí desde los puentes de luces hacia el pogo y el mar.',
+      'Suma haces de luz ámbar y carmesí desde las torres hacia la playa y el mar.',
   },
   {
     id: 'guest_musician',
-    name: 'Invitado Leyenda en Tablas (Solo 1 en Escenario)',
-    subtitle: 'El Carpo, Pato Fontanet, El Pity, Ricardo Mollo o El Indio Solari',
-    requirementText: 'Cumplir el requisito de cada invitado y elegir cuál de los 5 sube al escenario',
+    name: 'Invitado en Escenario (Solo 1 a la vez)',
+    subtitle: 'El Carpo, Pato Fontanet, El Pity, Ricardo Mollo o El Indio',
+    requirementText: 'Se desbloquean sumando temas (6, 12, 18, 26 y 36)',
     effectDescription:
-      'Sube al flanco derecho del escenario 3D al músico invitado que elijas en el Camarín (solo puede subir 1 invitado a la vez).',
+      'Sube al flanco derecho del escenario 3D al invitado que elijas en el Camarín.',
   },
   {
     id: 'golden_pyro',
-    name: 'Chispas Doradas + 3 Rarezas Inéditas',
-    subtitle: 'Pirotecnia dorada en las torres y 3 temas ocultos extra en el catálogo',
-    requirementText: 'Coleccionar 3 Entradas Históricas o vencer al Jefe Final de Mataderos',
+    name: 'Chispas Doradas + 3 Rarezas',
+    subtitle: 'Pirotecnia dorada en las torres y 3 temas ocultos en el catálogo',
+    requirementText: 'Se desbloquea al llegar a 30 temas en tu Setlist',
     effectDescription:
-      'Desbloquea lluvia de chispas doradas sobre las pantallas laterales y habilita 3 canciones inéditas de culto en el armador.',
+      'Activa lluvia de chispas doradas sobre las pantallas laterales y suma 3 canciones inéditas.',
   },
 ];
 

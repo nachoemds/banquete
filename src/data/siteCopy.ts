@@ -10,42 +10,36 @@ export const SITE_COPY = {
   header: {
     brandTitle: 'LA RENGA · EL BANQUETE',
     navBuilder: 'Armar Setlist',
-    navOracleAndDuels: 'Oráculo & Duelos',
-    navTicketsAndRanking: 'Entradas & Ranking',
-    navAlbums: 'Tapas de Discos (11)',
-    navListen: 'Escuchar Setlist',
-    ctaMainButton: 'Jugar Duelo / Oráculo',
+    navCamarin: 'Camarín',
+    navRanking: 'Ranking & Entrada',
+    navListen: 'Escuchar',
+    ctaMainButton: 'Compartir',
   },
 
   // 2. CARTEL ARRIBA A LA IZQUIERDA (SOBRE EL ESCENARIO 3D)
   stageBadge: {
     locationLabel: 'PLAYA NECOCHEA',
     songsCounterUnit: 'TEMAS',
-    howToPlayButton: '¿Cómo jugar? / Guía',
+    howToPlayButton: 'Guía',
   },
 
-  // 3. CONTROLES DE ABAJO (DOCK INFERIOR)
+  // 3. CONTROLES DE ABAJO (DOCK INFERIOR · SOLO ESCENARIO 3D)
   bottomDock: {
-    showControlsLabel: 'Mostrar Controles de la Playa (H)',
-    hideControlsLabel: 'Ocultar Controles / Modo Cine (H)',
+    showControlsLabel: 'Mostrar Controles de la Playa',
+    hideControlsLabel: 'Modo Cine (Ocultar)',
     setlistProgressPrefix: 'SETLIST:',
-    chooseSongsButton: 'Elegir Canciones',
-    freeSlotsSuffix: 'libres',
-    oracleButton: 'Oráculo & Duelos',
-    ticketsAndEffectsButton: 'Entradas & Efectos 3D',
     autoFillButton: 'Completar 36',
-    listenButton: 'Escuchar',
     agitarButtonIdle: '¡Agitar!',
-    agitarButtonActive: '¡Agitando el Campo!',
+    agitarButtonActive: '¡Agitando!',
     cameras: {
       general: 'Playa & Mar',
-      stage: 'Pantallas & Batería',
+      stage: 'Escenario',
       pogo: 'Olla del Pogo',
-      entrance: 'Costa & Olas (Izq.)',
+      entrance: 'Costa & Olas',
     },
     effects: {
       stageFire: 'Fuego',
-      stadiumLasers: 'Luces Huracán',
+      stadiumLasers: 'Luces',
       guestMusician: 'Invitado',
       goldenPyro: 'Chispas',
     },
@@ -75,38 +69,38 @@ export const SITE_COPY = {
     autoFill36Button: 'Armar 36 Canciones Automáticamente',
   },
 
-  // 5. ONBOARDING / GUÍA RÁPIDA (4 PASOS)
+  // 5. ONBOARDING / GUÍA RÁPIDA (4 PASOS SIMPLIFICADOS)
   onboarding: {
     badgePrefix: 'GUÍA RÁPIDA · PASO',
-    skipButton: 'Saltar introducción',
+    skipButton: 'Saltar guía',
     steps: [
       {
         number: '01',
         tag: 'EL CONCEPTO',
         title: '¡Bienvenidos al Banquete!',
         subtitle:
-          'Un simulador interactivo y juego musical de La Renga donde vos sos el encargado de armar la lista de 36 canciones para hacer temblar la costa de Necochea.',
+          'Armá la lista de 36 canciones de La Renga en la playa 3D de Necochea, llená el campo de fanáticos y compartí tu Banquete con amigos.',
       },
       {
         number: '02',
-        tag: 'ARMAR LA PLAYLIST',
-        title: '¿Cómo se arma un Setlist Legendario?',
+        tag: 'ARMAR LA LISTA',
+        title: '¿Cómo sumar más puntos en tu Setlist?',
         subtitle:
-          'No alcanza con tirar temas al azar: el motor del Banquete evalúa la mística, el recorrido por los 11 discos y el equilibrio del pogo.',
+          'Elegí tema por tema entre los 11 discos. La apertura, el cierre con "Hablando de la libertad" y equilibrar pogo con baladas disparan tu puntaje.',
       },
       {
         number: '03',
-        tag: 'MODO JUEGO',
-        title: 'El Oráculo de Shows Reales & Duelo de Setlists',
+        tag: 'CAMARÍN & INVITADOS',
+        title: 'Destrabá los 5 Invitados y Efectos 3D',
         subtitle:
-          'Poné a prueba tu sabiduría renguera adivinando listas históricas reales o enfrentando tu Banquete mano a mano contra otros curadores.',
+          'A medida que agregás canciones a tu lista (6, 12, 18, 26 y 36 temas), desbloqueás a El Carpo, Pato Fontanet, El Pity, Mollo y El Indio. ¡Solo 1 sube al escenario a la vez!',
       },
       {
         number: '04',
-        tag: 'RECOMPENSAS & CÁMARAS',
-        title: 'Entradas Coleccionables y Efectos 3D en Vivo',
+        tag: 'PLAYA 3D & RANKING',
+        title: 'Cámaras, Entrada Propia y Ranking',
         subtitle:
-          'Desbloqueá entradas históricas numeradas, trofeos y 4 efectos escénicos para encender el escenario mientras suena tu lista.',
+          'Recorré el recital con las 4 cámaras, agitá la valla, generá tu Entrada del Banquete y compartí el link de tu lista en el Ranking.',
       },
     ],
   },
