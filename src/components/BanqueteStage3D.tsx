@@ -1725,8 +1725,8 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
     const shoulderRiderFanGeo = new THREE.PlaneGeometry(2.96, 4.80);
     shoulderRiderFanGeo.translate(0, 4.80 / 2, 0);
 
-    // 15 Materials for all 15 "Banderas de Palo" (9 from sheet 1 + 6 from sheet 2)
-    const poleFlagMaterials: THREE.MeshStandardMaterial[] = Array.from({ length: 15 }, (_, idx) => {
+    // 25 Materials for all 25 "Banderas de Palo" (15 illustrated + 10 Argentine province/city flags)
+    const poleFlagMaterials: THREE.MeshStandardMaterial[] = Array.from({ length: 25 }, (_, idx) => {
       const fallbackTex = flagMaterials[idx % flagMaterials.length].map!;
       return new THREE.MeshStandardMaterial({
         map: fallbackTex,
@@ -1826,11 +1826,11 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
       const targetZ =
         -3.25 + Math.cos(angleInRing * 0.5) * radiusToStage + ringIndex * 0.62;
 
-      // Equip fans in the mid/back pogo with Banderas de Palo (balanced density for 1,120 fans)
+      // Equip fans in the mid/back pogo with Banderas de Palo (all 25 designs clearly visible across the crowd)
       const hasFlag =
-        i >= 36 &&
+        i >= 24 &&
         ringIndex >= 1 &&
-        i % 10 === 0 &&
+        i % 8 === 0 &&
         fanVariantIndex !== 8 &&
         fanVariantIndex !== 0 &&
         fanVariantIndex !== 16;
@@ -1975,7 +1975,7 @@ export const BanqueteStage3D: React.FC<BanqueteStage3DProps> = ({
       }
     }
 
-    // Load all 15 hand-illustrated "Banderas de Palo" (9 from sheet 1 + 6 from sheet 2)
+    // Load all 25 hand-illustrated "Banderas de Palo" (15 sheet flags + 10 Argentine province/city flags)
     loadPoleFlagCutoutTextures(maxAnisotropy)
       .then((loadedPoleFlags) => {
         for (let idx = 0; idx < poleFlagMaterials.length; idx++) {

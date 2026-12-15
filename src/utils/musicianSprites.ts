@@ -33,6 +33,10 @@ export const ASSET_FANS_04 = '/assets/aistudio/fans04_73351a61.png';
 export const ASSET_BANDERAS_PALO = '/assets/aistudio/banderas_de_palo_01_ae48a44a.jpeg';
 export const ASSET_BANDERAS_PALO_02 = '/assets/aistudio/Gemini_Generated_Image_inbccbinbccbinbc_30bd9821.jpeg';
 export const ASSET_GARDELITOS_LOGO = '/assets/aistudio/image_76ee6e81.png';
+export const ASSET_CALLEJEROS_LOGO = '/assets/aistudio/image_cafed315.png';
+export const ASSET_INDIO_PORTRAIT = '/assets/aistudio/Captura_de_pantalla_2026-12-15_a_las_8.23.26_p._m._1cad1d70.png';
+export const ASSET_PR_LOGO = '/assets/aistudio/image_760fd772.png';
+export const ASSET_CONDOR_LOGO = '/assets/aistudio/image_b688669f.png';
 export const ASSET_LUNA = '/assets/aistudio/Luna_623e8d94.png';
 export const ASSET_MOTOS = '/assets/aistudio/Gemini_Generated_Image_ffaxx9ffaxx9ffax_6e1aff8c.jpeg';
 
@@ -81,6 +85,10 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     img.onerror = (err) => reject(err);
     img.src = resolvePublicAssetUrl(src);
   });
+}
+
+function loadImageSafe(src: string): Promise<HTMLImageElement | null> {
+  return loadImage(src).catch(() => null);
 }
 
 /**
@@ -1361,21 +1369,639 @@ export async function loadFanCutoutTextures(
 }
 
 /**
- * Extracts all 15 hand-illustrated "Banderas de Palo" (flags with wooden poles):
- * - 9 from /assets/aistudio/banderas_de_palo_01_ae48a44a.jpeg
- * - 6 from /assets/aistudio/Gemini_Generated_Image_inbccbinbccbinbc_30bd9821.jpeg
+ * Prepares the circular Patricio Rey (PR + Crown) logo with clean circular alpha clipping
+ * so white corners vanish completely on any flag cloth.
+ */
+function preparePrCircleCanvas(img: HTMLImageElement): HTMLCanvasElement {
+  const size = Math.min(img.width, img.height);
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d')!;
+  const sx = (img.width - size) * 0.5;
+  const sy = (img.height - size) * 0.5;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(size * 0.5, size * 0.5, size * 0.478, 0, Math.PI * 2);
+  ctx.closePath();
+  ctx.clip();
+  ctx.drawImage(img, sx, sy, size, size, 0, 0, size, size);
+  ctx.restore();
+  return c;
+}
+
+/**
+ * Prepares the La Renga Cóndor + Maltese Cross emblem by flood-filling out the outer red
+ * square background so only the black Maltese Cross + silver LA RENGA condor sit on the cloth.
+ */
+function prepareCondorCutoutCanvas(img: HTMLImageElement): HTMLCanvasElement {
+  const w = img.width;
+  const h = img.height;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d')!;
+  ctx.drawImage(img, 0, 0);
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const data = imgData.data;
+  const total = w * h;
+  const visited = new Uint8Array(total);
+  const queue = new Int32Array(total);
+  let head = 0;
+  let tail = 0;
+
+  const isRedBg = (idx4: number) => {
+    const r = data[idx4];
+    const g = data[idx4 + 1];
+    const b = data[idx4 + 2];
+    return r > 110 && r - g > 55 && r - b > 55;
+  };
+
+  const push = (x: number, y: number) => {
+    if (x < 0 || x >= w || y < 0 || y >= h) return;
+    const p = y * w + x;
+    if (visited[p]) return;
+    if (isRedBg(p * 4)) {
+      visited[p] = 1;
+      queue[tail++] = p;
+    }
+  };
+
+  for (let x = 0; x < w; x++) {
+    push(x, 0);
+    push(x, h - 1);
+  }
+  for (let y = 0; y < h; y++) {
+    push(0, y);
+    push(w - 1, y);
+  }
+
+  while (head < tail) {
+    const p = queue[head++];
+    data[p * 4 + 3] = 0;
+    const x = p % w;
+    const y = (p - x) / w;
+    if (x > 0) push(x - 1, y);
+    if (x + 1 < w) push(x + 1, y);
+    if (y > 0) push(x, y - 1);
+    if (y + 1 < h) push(x, y + 1);
+  }
+
+  // Soften 1px red fringe on the outer edge of the Maltese cross
+  for (let i = 0; i < total; i++) {
+    const idx4 = i * 4;
+    if (data[idx4 + 3] > 0 && isRedBg(idx4)) {
+      data[idx4 + 3] = 0;
+    }
+  }
+
+  ctx.putImageData(imgData, 0, 0);
+  return c;
+}
+
+/**
+ * Stylizes El Indio Solari's portrait into a high-contrast silkscreen/stencil rock-trapo
+ * graphic with soft radial edge fade so it blends naturally into the hand-illustrated flags.
+ */
+function prepareIndioStencilCanvas(
+  img: HTMLImageElement,
+  tint: 'warm' | 'cool'
+): HTMLCanvasElement {
+  const w = 360;
+  const h = 300;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d')!;
+
+  // Center-crop slightly tighter around Indio's face & shoulders
+  const sx = img.width * 0.12;
+  const sy = img.height * 0.02;
+  const sw = img.width * 0.76;
+  const sh = img.height * 0.96;
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const data = imgData.data;
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const idx4 = (y * w + x) * 4;
+      const r = data[idx4];
+      const g = data[idx4 + 1];
+      const b = data[idx4 + 2];
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+
+      // Radial oval vignette fade + dark background cutout so portrait merges smoothly into cloth
+      const nx = (x / w - 0.5) * 2;
+      const ny = (y / h - 0.48) * 2;
+      const ellip = Math.sqrt(nx * nx * 1.05 + ny * ny * 1.12);
+      const edgeMask = THREE.MathUtils.clamp((1.0 - ellip) / 0.28, 0, 1);
+      const bgFade = THREE.MathUtils.clamp((lum - 0.06) / 0.12, 0, 1);
+      const alpha = edgeMask * bgFade;
+
+      // High-contrast hand-printed duotone/tritone stencil palette (preserving denim hint)
+      const contrast = THREE.MathUtils.clamp((lum - 0.12) * 1.48, 0, 1);
+      const isDenim = b > r + 14 && lum > 0.14;
+
+      let outR: number;
+      let outG: number;
+      let outB: number;
+
+      if (contrast < 0.24) {
+        outR = 20;
+        outG = 18;
+        outB = 18;
+      } else if (isDenim) {
+        outR = Math.round(52 + contrast * 78);
+        outG = Math.round(88 + contrast * 96);
+        outB = Math.round(118 + contrast * 105);
+      } else if (tint === 'warm') {
+        outR = Math.round(62 + contrast * 176);
+        outG = Math.round(50 + contrast * 168);
+        outB = Math.round(42 + contrast * 146);
+      } else {
+        outR = Math.round(56 + contrast * 174);
+        outG = Math.round(58 + contrast * 172);
+        outB = Math.round(62 + contrast * 164);
+      }
+
+      data[idx4] = outR;
+      data[idx4 + 1] = outG;
+      data[idx4 + 2] = outB;
+      data[idx4 + 3] = Math.round(alpha * 255);
+    }
+  }
+
+  ctx.putImageData(imgData, 0, 0);
+  return c;
+}
+
+interface CustomPoleFlagOptions {
+  seed: number;
+  shape: 'landscape' | 'tall_square' | 'vertical_banner' | 'pennant' | 'torn_wide';
+  layout: 'solid' | 'split_h' | 'arg_stripes' | 'band_h' | 'diagonal_split' | 'stripe_3';
+  primaryColor: string;
+  secondaryColor?: string;
+  accentColor?: string;
+  emblemType: 'condor' | 'pr' | 'callejeros' | 'indio' | 'star';
+  emblemCanvas?: HTMLCanvasElement | HTMLImageElement | null;
+  topText?: string;
+  bottomText: string;
+  textColor?: string;
+  topTextColor?: string;
+  textStrokeColor?: string;
+  starColor?: string;
+}
+
+/**
+ * Generates a hand-illustrated weathered rock-show "Bandera de Palo" (520x620)
+ * with distinct flag silhouettes (wide torn, tall square, vertical hanging banner, forked pennant,
+ * classic landscape), varied Argentine rock palettes, official emblems, and cloth fold shading.
+ */
+function createCustomPoleFlagTexture(
+  opts: CustomPoleFlagOptions,
+  maxAnisotropy: number
+): THREE.CanvasTexture {
+  const W = 520;
+  const H = 620;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d')!;
+  ctx.clearRect(0, 0, W, H);
+
+  const s = opts.seed;
+  const jitter = (n: number, amp: number) => Math.sin(s * 12.7 + n * 4.3) * amp;
+
+  // Per-shape cloth geometry (wooden pole always sits at x ≈ 40 to match the 3D cloth wave rig)
+  const cLeft = 56;
+  let cRight = 490;
+  let cTopL = 46;
+  let cTopR = 40;
+  let cBotL = 372;
+  let cBotR = 366;
+
+  if (opts.shape === 'vertical_banner') {
+    cRight = 352;
+    cTopL = 36;
+    cTopR = 42;
+    cBotL = 468;
+    cBotR = 462;
+  } else if (opts.shape === 'tall_square') {
+    cRight = 434;
+    cTopL = 40;
+    cTopR = 36;
+    cBotL = 418;
+    cBotR = 414;
+  } else if (opts.shape === 'pennant') {
+    cRight = 502;
+    cTopL = 48;
+    cTopR = 96;
+    cBotL = 362;
+    cBotR = 314;
+  } else if (opts.shape === 'torn_wide') {
+    cRight = 504;
+    cTopL = 56;
+    cTopR = 42;
+    cBotL = 342;
+    cBotR = 334;
+  }
+
+  const topSag = opts.shape === 'vertical_banner' ? 10 : 16 + Math.abs(jitter(6, 5));
+  const botSag = opts.shape === 'vertical_banner' ? 14 : 11 + Math.abs(jitter(7, 5));
+
+  const traceClothPath = () => {
+    ctx.beginPath();
+    ctx.moveTo(cLeft, cTopL);
+    ctx.quadraticCurveTo(
+      (cLeft + cRight) * 0.5,
+      Math.max(cTopL, cTopR) + topSag,
+      cRight,
+      cTopR
+    );
+
+    if (opts.shape === 'pennant') {
+      // Forked swallowtail rock pennant
+      const midY = (cTopR + cBotR) * 0.5;
+      ctx.lineTo(cRight - 66, midY);
+      ctx.lineTo(cRight, cBotR);
+    } else if (opts.shape === 'vertical_banner') {
+      // Gently wavy vertical hanging edge + jagged bottom fringe
+      ctx.quadraticCurveTo(cRight + 6, (cTopR + cBotR) * 0.5, cRight - 4, cBotR);
+    } else if (opts.shape === 'torn_wide') {
+      // Heavy multi-torn right edge like a battle-worn road flag
+      const span = cBotR - cTopR;
+      ctx.lineTo(cRight - 6, cTopR + span * 0.22);
+      ctx.lineTo(cRight - 36, cTopR + span * 0.30);
+      ctx.lineTo(cRight - 2, cTopR + span * 0.44);
+      ctx.lineTo(cRight - 28, cTopR + span * 0.56);
+      ctx.lineTo(cRight + 2, cTopR + span * 0.72);
+      ctx.lineTo(cRight - 24, cTopR + span * 0.84);
+      ctx.lineTo(cRight - 4, cBotR);
+    } else {
+      // Subtle organic cloth edge with 1-2 notches
+      const span = cBotR - cTopR;
+      ctx.lineTo(cRight - 3, cTopR + span * 0.36);
+      ctx.lineTo(cRight - 16, cTopR + span * 0.44);
+      ctx.lineTo(cRight - 2, cTopR + span * 0.68);
+      ctx.lineTo(cRight - 5, cBotR);
+    }
+
+    if (opts.shape === 'vertical_banner') {
+      // Torn jagged bottom edge (like classic hanging rock trapos)
+      const wSpan = cRight - cLeft;
+      ctx.lineTo(cLeft + wSpan * 0.78, cBotR - 22);
+      ctx.lineTo(cLeft + wSpan * 0.62, cBotR + 10);
+      ctx.lineTo(cLeft + wSpan * 0.46, cBotR - 18);
+      ctx.lineTo(cLeft + wSpan * 0.28, cBotL + 12);
+      ctx.lineTo(cLeft + wSpan * 0.14, cBotL - 12);
+      ctx.lineTo(cLeft + 4, cBotL);
+    } else {
+      ctx.quadraticCurveTo(
+        (cLeft + cRight) * 0.5,
+        Math.max(cBotL, cBotR) + botSag,
+        cLeft + 4,
+        cBotL
+      );
+    }
+    ctx.quadraticCurveTo(cLeft - 2, (cTopL + cBotL) * 0.5, cLeft, cTopL);
+    ctx.closePath();
+  };
+
+  // 1. Draw the cloth interior (clipped inside ragged cloth path)
+  ctx.save();
+  traceClothPath();
+  ctx.clip();
+
+  const clothH = Math.max(cBotL, cBotR) - Math.min(cTopL, cTopR);
+  const clothW = cRight - cLeft;
+  const topY = Math.min(cTopL, cTopR);
+
+  if (opts.layout === 'arg_stripes') {
+    ctx.fillStyle = '#4e88aa';
+    ctx.fillRect(cLeft - 10, topY - 20, clothW + 30, clothH * 0.34 + 20);
+    ctx.fillStyle = '#e2dccb';
+    ctx.fillRect(cLeft - 10, topY + clothH * 0.32, clothW + 30, clothH * 0.36);
+    ctx.fillStyle = '#4e88aa';
+    ctx.fillRect(cLeft - 10, topY + clothH * 0.66, clothW + 30, clothH * 0.44);
+  } else if (opts.layout === 'stripe_3') {
+    ctx.fillStyle = opts.primaryColor;
+    ctx.fillRect(cLeft - 10, topY - 20, clothW + 30, clothH * 0.34 + 20);
+    ctx.fillStyle = opts.secondaryColor || '#dfd6c3';
+    ctx.fillRect(cLeft - 10, topY + clothH * 0.32, clothW + 30, clothH * 0.36);
+    ctx.fillStyle = opts.primaryColor;
+    ctx.fillRect(cLeft - 10, topY + clothH * 0.66, clothW + 30, clothH * 0.44);
+  } else if (opts.layout === 'split_h') {
+    ctx.fillStyle = opts.primaryColor;
+    ctx.fillRect(cLeft - 10, topY - 20, clothW + 30, clothH * 0.54 + 20);
+    ctx.fillStyle = opts.secondaryColor || '#181514';
+    ctx.fillRect(cLeft - 10, topY + clothH * 0.52, clothW + 30, clothH * 0.58);
+  } else if (opts.layout === 'diagonal_split') {
+    ctx.fillStyle = opts.primaryColor;
+    ctx.fillRect(cLeft - 10, topY - 20, clothW + 30, clothH + 50);
+    ctx.fillStyle = opts.secondaryColor || '#8c1d18';
+    ctx.beginPath();
+    ctx.moveTo(cLeft - 10, topY + clothH + 30);
+    ctx.lineTo(cRight + 20, topY - 20);
+    ctx.lineTo(cRight + 20, topY + clothH + 30);
+    ctx.closePath();
+    ctx.fill();
+  } else if (opts.layout === 'band_h') {
+    ctx.fillStyle = opts.primaryColor;
+    ctx.fillRect(cLeft - 10, topY - 20, clothW + 30, clothH + 50);
+    ctx.fillStyle = opts.secondaryColor || '#8c1d18';
+    ctx.fillRect(cLeft - 10, topY + clothH * 0.22, clothW + 30, clothH * 0.56);
+  } else {
+    ctx.fillStyle = opts.primaryColor;
+    ctx.fillRect(cLeft - 10, topY - 20, clothW + 30, clothH + 50);
+  }
+
+  // Subtle hand-painted grunge blotches & weathered concert-flag wear
+  for (let d = 0; d < 18; d++) {
+    const gx = cLeft + ((Math.sin(s * 9.1 + d * 3.7) * 0.5 + 0.5) * clothW);
+    const gy = topY + ((Math.cos(s * 5.3 + d * 2.9) * 0.5 + 0.5) * clothH);
+    const gr = 26 + ((d * 17) % 44);
+    const grd = ctx.createRadialGradient(gx, gy, 2, gx, gy, gr);
+    grd.addColorStop(0, d % 2 === 0 ? 'rgba(18, 14, 11, 0.14)' : 'rgba(235, 224, 200, 0.08)');
+    grd.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grd;
+    ctx.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
+  }
+
+  const drawRockText = (
+    text: string,
+    cx: number,
+    cy: number,
+    maxWidth: number,
+    baseFontSize: number,
+    fillColor: string,
+    strokeColor: string,
+    tilt = 0
+  ) => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(tilt);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    let fontSize = baseFontSize;
+    ctx.font = `900 ${fontSize}px "Germania One", "Impact", "Arial Black", sans-serif`;
+    while (ctx.measureText(text).width > maxWidth && fontSize > 20) {
+      fontSize -= 2;
+      ctx.font = `900 ${fontSize}px "Germania One", "Impact", "Arial Black", sans-serif`;
+    }
+
+    ctx.lineJoin = 'round';
+    ctx.miterLimit = 2;
+    ctx.lineWidth = Math.max(5, Math.round(fontSize * 0.19));
+    ctx.strokeStyle = strokeColor;
+    ctx.strokeText(text, 0, 0);
+    ctx.fillStyle = fillColor;
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
+  };
+
+  const drawTiltedStar = (cx: number, cy: number, outerR: number, fill: string, stroke: string) => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(0.26);
+    ctx.beginPath();
+    const innerR = outerR * 0.41;
+    for (let k = 0; k < 10; k++) {
+      const r = k % 2 === 0 ? outerR : innerR;
+      const a = -Math.PI / 2 + (k * Math.PI) / 5;
+      const px = Math.cos(a) * r;
+      const py = Math.sin(a) * r;
+      if (k === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.lineWidth = Math.max(3, outerR * 0.08);
+    ctx.strokeStyle = stroke;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  const usableRight = opts.shape === 'pennant' ? cRight - 64 : cRight - 14;
+  const usableW = usableRight - (cLeft + 10);
+  const clothCenterX = cLeft + 10 + usableW * 0.5;
+  const hasTopText = Boolean(opts.topText);
+  const emblemCenterY = hasTopText ? topY + clothH * 0.47 : topY + clothH * 0.40;
+
+  // 2. Draw the center emblem (official uploaded logo or La Renga star)
+  if (opts.emblemType === 'star') {
+    const starR = opts.shape === 'vertical_banner' ? 68 : 74;
+    ctx.save();
+    ctx.strokeStyle = opts.accentColor || '#b91c1c';
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.arc(clothCenterX, emblemCenterY, starR - 4, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    drawTiltedStar(
+      clothCenterX,
+      emblemCenterY,
+      starR,
+      opts.starColor || '#f2ece1',
+      '#141211'
+    );
+  } else if (opts.emblemCanvas) {
+    const srcW = opts.emblemCanvas.width;
+    const srcH = opts.emblemCanvas.height;
+    const maxEmblemW =
+      opts.emblemType === 'callejeros'
+        ? usableW * 0.90
+        : opts.emblemType === 'indio'
+        ? usableW * 0.72
+        : usableW * 0.58;
+    const maxEmblemH =
+      opts.emblemType === 'callejeros'
+        ? clothH * 0.54
+        : hasTopText
+        ? clothH * 0.48
+        : clothH * 0.58;
+    const scale = Math.min(maxEmblemW / srcW, maxEmblemH / srcH);
+    const dw = srcW * scale;
+    const dh = srcH * scale;
+
+    ctx.save();
+    ctx.translate(clothCenterX, emblemCenterY);
+    ctx.rotate(jitter(14, 0.03));
+    ctx.globalAlpha = 0.94;
+    ctx.drawImage(opts.emblemCanvas, -dw * 0.5, -dh * 0.5, dw, dh);
+    ctx.restore();
+  }
+
+  // 3. Draw top sub-label (if present) and hero Province / City name
+  const mainTextColor = opts.textColor || '#f3ece0';
+  const mainStrokeColor = opts.textStrokeColor || '#13100f';
+  if (opts.topText) {
+    drawRockText(
+      opts.topText,
+      clothCenterX,
+      topY + clothH * 0.16,
+      usableW * 0.88,
+      36,
+      opts.topTextColor || '#e8dfc9',
+      mainStrokeColor,
+      jitter(15, 0.02)
+    );
+  }
+
+  const bottomTextY =
+    opts.shape === 'vertical_banner' ? topY + clothH * 0.80 : topY + clothH * 0.83;
+  drawRockText(
+    opts.bottomText,
+    clothCenterX,
+    bottomTextY,
+    usableW * 0.90,
+    58,
+    mainTextColor,
+    mainStrokeColor,
+    jitter(16, 0.022)
+  );
+
+  // 4. Overlay soft diagonal cloth fold shadows & ink crease lines over artwork + text
+  const foldGrad = ctx.createLinearGradient(cLeft, topY, cRight, topY + clothH);
+  foldGrad.addColorStop(0.0, 'rgba(0, 0, 0, 0.22)');
+  foldGrad.addColorStop(0.22, 'rgba(255, 248, 230, 0.06)');
+  foldGrad.addColorStop(0.45, 'rgba(0, 0, 0, 0.16)');
+  foldGrad.addColorStop(0.68, 'rgba(255, 248, 230, 0.06)');
+  foldGrad.addColorStop(1.0, 'rgba(0, 0, 0, 0.28)');
+  ctx.fillStyle = foldGrad;
+  ctx.fillRect(cLeft - 10, topY - 20, clothW + 30, clothH + 50);
+
+  // Hand-drawn ink crease strokes radiating from the pole knots
+  ctx.strokeStyle = 'rgba(15, 12, 10, 0.38)';
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  const creases: [number, number, number, number][] = [
+    [cLeft + 4, cTopL + 16, cLeft + 88, cTopL + 60],
+    [cLeft + 4, cTopL + 30, cLeft + 58, cTopL + 86],
+    [cLeft + 6, cBotL - 16, cLeft + 84, cBotL - 54],
+  ];
+  creases.forEach(([x0, y0, x1, y1]) => {
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.quadraticCurveTo((x0 + x1) * 0.5, (y0 + y1) * 0.5 + 6, x1, y1);
+    ctx.stroke();
+  });
+
+  ctx.restore();
+
+  // 5. Heavy hand-drawn dark ink border around the ragged cloth silhouette
+  ctx.save();
+  traceClothPath();
+  ctx.strokeStyle = '#141110';
+  ctx.lineWidth = 5;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+  ctx.restore();
+
+  // 6. Draw the hand-illustrated wooden pole on the left
+  const poleTopX = 37;
+  const poleBotX = 43;
+  const poleTopY = 18;
+  const poleBotY = 606;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(poleTopX - 7, poleTopY + 4);
+  ctx.lineTo(poleTopX + 2, poleTopY);
+  ctx.lineTo(poleTopX + 8, poleTopY + 6);
+  ctx.lineTo(poleBotX + 8, poleBotY);
+  ctx.lineTo(poleBotX - 7, poleBotY);
+  ctx.closePath();
+  const woodGrad = ctx.createLinearGradient(poleTopX - 8, 0, poleBotX + 8, 0);
+  woodGrad.addColorStop(0, '#3a2b20');
+  woodGrad.addColorStop(0.45, '#6b513e');
+  woodGrad.addColorStop(0.8, '#4a3629');
+  woodGrad.addColorStop(1, '#2a1e16');
+  ctx.fillStyle = woodGrad;
+  ctx.fill();
+  ctx.strokeStyle = '#120f0d';
+  ctx.lineWidth = 4;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(20, 14, 10, 0.5)';
+  ctx.lineWidth = 1.6;
+  for (let g = 0; g < 5; g++) {
+    const gy = 65 + g * 105;
+    const gx = poleTopX + ((gy - poleTopY) / (poleBotY - poleTopY)) * (poleBotX - poleTopX);
+    ctx.beginPath();
+    ctx.moveTo(gx - 2 + (g % 2) * 3, gy);
+    ctx.lineTo(gx - 1 + (g % 2) * 3, gy + 44);
+    ctx.stroke();
+  }
+
+  const drawTie = (ty: number) => {
+    const px = poleTopX + ((ty - poleTopY) / (poleBotY - poleTopY)) * (poleBotX - poleTopX);
+    ctx.strokeStyle = '#141110';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(px - 8, ty - 3);
+    ctx.lineTo(cLeft + 4, ty + 3);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#c8bc9f';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(px - 7, ty - 3);
+    ctx.lineTo(cLeft + 3, ty + 3);
+    ctx.stroke();
+  };
+  drawTie(cTopL + 10);
+  drawTie(cBotL - 10);
+  ctx.restore();
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = maxAnisotropy;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/**
+ * Extracts all 25 hand-illustrated "Banderas de Palo" (flags with wooden poles):
+ * - ALL 9 from /assets/aistudio/banderas_de_palo_01_ae48a44a.jpeg (including real Los Gardelitos logo)
+ * - ALL 6 from /assets/aistudio/Gemini_Generated_Image_inbccbinbccbinbc_30bd9821.jpeg
+ * - 10 distinct Argentine province & city flags (Mendoza, Chaco, San Luis, Río Negro, Jujuy,
+ *   Mar del Plata, La Plata, Resistencia, Viedma, Bariloche) with official rock emblems.
  */
 export async function loadPoleFlagCutoutTextures(
   maxAnisotropy: number
 ): Promise<THREE.CanvasTexture[]> {
-  const [img1, img2, gardelitosLogoImg] = await Promise.all([
+  const [
+    img1,
+    img2,
+    gardelitosLogoImg,
+    callejerosImg,
+    indioImg,
+    prImg,
+    condorImg,
+  ] = await Promise.all([
     loadImage(ASSET_BANDERAS_PALO),
     loadImage(ASSET_BANDERAS_PALO_02),
-    loadImage(ASSET_GARDELITOS_LOGO),
+    loadImageSafe(ASSET_GARDELITOS_LOGO),
+    loadImageSafe(ASSET_CALLEJEROS_LOGO),
+    loadImageSafe(ASSET_INDIO_PORTRAIT),
+    loadImageSafe(ASSET_PR_LOGO),
+    loadImageSafe(ASSET_CONDOR_LOGO),
   ]);
 
-  return [
-    // --- Sheet 1 (banderas_de_palo_01_ae48a44a.jpeg: 9 flags) ---
+  const prCircleCanvas = prImg ? preparePrCircleCanvas(prImg) : null;
+  const condorCutoutCanvas = condorImg ? prepareCondorCutoutCanvas(condorImg) : null;
+  const indioWarmCanvas = indioImg ? prepareIndioStencilCanvas(indioImg, 'warm') : null;
+  const indioCoolCanvas = indioImg ? prepareIndioStencilCanvas(indioImg, 'cool') : null;
+
+  // ALL 9 original flags from Sheet 1 (never removed!)
+  const sheet1Flags = [
     extractCheckerboardCutoutTexture(
       img1,
       { x0: 0.028, y0: 0.035, x1: 0.302, y1: 0.575 },
@@ -1419,15 +2045,23 @@ export async function loadPoleFlagCutoutTextures(
       500,
       580
     ),
-    // 7. Los Gardelitos flag with the real Los Gardelitos icon
-    extractGardelitosFlagTexture(
-      img1,
-      { x0: 0.252, y0: 0.592, x1: 0.438, y1: 0.980 },
-      gardelitosLogoImg,
-      maxAnisotropy,
-      460,
-      580
-    ),
+    // Los Gardelitos flag with the real Los Gardelitos icon (graceful fallback if logo fails)
+    gardelitosLogoImg
+      ? extractGardelitosFlagTexture(
+          img1,
+          { x0: 0.252, y0: 0.592, x1: 0.438, y1: 0.980 },
+          gardelitosLogoImg,
+          maxAnisotropy,
+          460,
+          580
+        )
+      : extractCheckerboardCutoutTexture(
+          img1,
+          { x0: 0.252, y0: 0.592, x1: 0.438, y1: 0.980 },
+          maxAnisotropy,
+          460,
+          580
+        ),
     extractCheckerboardCutoutTexture(
       img1,
       { x0: 0.460, y0: 0.585, x1: 0.722, y1: 0.978 },
@@ -1442,9 +2076,10 @@ export async function loadPoleFlagCutoutTextures(
       520,
       580
     ),
+  ];
 
-    // --- Sheet 2 (Gemini_Generated_Image_inbccbinbccbinbc_30bd9821.jpeg: 6 new flags on white background) ---
-    // 10. Top-Left: "LA RENGA - EL BANQUETE" con estrella blanca y roja
+  // ALL 6 original flags from Sheet 2 (never removed!)
+  const sheet2Flags = [
     extractWhiteBgCutoutTexture(
       img2,
       { x0: 0.02, y0: 0.015, x1: 0.435, y1: 0.725 },
@@ -1456,7 +2091,6 @@ export async function loadPoleFlagCutoutTextures(
         maskOutBoxes: [{ x0: 0.17, y0: 0.75, x1: 1.0, y1: 1.0 }],
       }
     ),
-    // 11. Top-Center: "LOS MISMOS DE SIEMPRE" con estrella roja
     extractWhiteBgCutoutTexture(
       img2,
       { x0: 0.445, y0: 0.025, x1: 0.708, y1: 0.605 },
@@ -1465,7 +2099,6 @@ export async function loadPoleFlagCutoutTextures(
       640,
       { clearAllWhiteGaps: true }
     ),
-    // 12. Top-Right: "EN EL BALDÍO - LA RENGA" (Esqueleto con guitarra y luna)
     extractWhiteBgCutoutTexture(
       img2,
       { x0: 0.735, y0: 0.03, x1: 0.978, y1: 0.568 },
@@ -1474,7 +2107,6 @@ export async function loadPoleFlagCutoutTextures(
       620,
       { clearLowerWhiteGaps: true, lowerGapYThreshold: 0.68 }
     ),
-    // 13. Bottom-Left: "A LA CARGA MI ROCANROL - LA RENGA"
     extractWhiteBgCutoutTexture(
       img2,
       { x0: 0.098, y0: 0.585, x1: 0.352, y1: 0.985 },
@@ -1483,7 +2115,6 @@ export async function loadPoleFlagCutoutTextures(
       580,
       { clearLowerWhiteGaps: true, lowerGapYThreshold: 0.78 }
     ),
-    // 14. Bottom-Center: "MATADEROS ★ EL BANQUETE"
     extractWhiteBgCutoutTexture(
       img2,
       { x0: 0.462, y0: 0.588, x1: 0.722, y1: 0.975 },
@@ -1492,7 +2123,6 @@ export async function loadPoleFlagCutoutTextures(
       580,
       { clearAllWhiteGaps: true }
     ),
-    // 15. Bottom-Right: "LA RENGA - RUTA 40" (Calavera con casco y moto)
     extractWhiteBgCutoutTexture(
       img2,
       { x0: 0.722, y0: 0.585, x1: 0.978, y1: 0.945 },
@@ -1501,6 +2131,212 @@ export async function loadPoleFlagCutoutTextures(
       560,
       { clearLowerWhiteGaps: true, lowerGapYThreshold: 0.68 }
     ),
+  ];
+
+  // 10 Visually Distinct Argentine Province & City Banderas (5 unique shapes & varied palettes!)
+  const customArgFlags = [
+    // 1. MENDOZA — Wide torn burgundy & bone banner with La Renga Cóndor
+    createCustomPoleFlagTexture(
+      {
+        seed: 1,
+        shape: 'torn_wide',
+        layout: 'stripe_3',
+        primaryColor: '#7d1e1b',
+        secondaryColor: '#dfd6c3',
+        accentColor: '#f59e0b',
+        emblemType: 'condor',
+        emblemCanvas: condorCutoutCanvas,
+        topText: 'EL BANQUETE',
+        bottomText: 'MENDOZA',
+        textColor: '#f5efe2',
+        topTextColor: '#fde68a',
+      },
+      maxAnisotropy
+    ),
+    // 2. LA PLATA — Tall square red-over-black banner with PR Crown
+    createCustomPoleFlagTexture(
+      {
+        seed: 2,
+        shape: 'tall_square',
+        layout: 'split_h',
+        primaryColor: '#991b1b',
+        secondaryColor: '#161312',
+        accentColor: '#ef4444',
+        emblemType: 'pr',
+        emblemCanvas: prCircleCanvas,
+        topText: 'PATRICIO REY',
+        bottomText: 'LA PLATA',
+        textColor: '#f5efe2',
+        topTextColor: '#f5d0a9',
+      },
+      maxAnisotropy
+    ),
+    // 3. MAR DEL PLATA — Ocean-teal & sand landscape flag with official Callejeros logo
+    createCustomPoleFlagTexture(
+      {
+        seed: 3,
+        shape: 'landscape',
+        layout: 'band_h',
+        primaryColor: '#163242',
+        secondaryColor: '#244b5e',
+        accentColor: '#f59e0b',
+        emblemType: 'callejeros',
+        emblemCanvas: callejerosImg,
+        bottomText: 'MAR DEL PLATA',
+        textColor: '#fcd34d',
+      },
+      maxAnisotropy
+    ),
+    // 4. BARILOCHE — Tall vertical hanging parchment banner with Indio Solari stencil
+    createCustomPoleFlagTexture(
+      {
+        seed: 4,
+        shape: 'vertical_banner',
+        layout: 'solid',
+        primaryColor: '#d9d0be',
+        accentColor: '#991b1b',
+        emblemType: 'indio',
+        emblemCanvas: indioWarmCanvas,
+        topText: 'INDIO',
+        bottomText: 'BARILOCHE',
+        textColor: '#181412',
+        topTextColor: '#7f1d1d',
+        textStrokeColor: '#ebe4d5',
+      },
+      maxAnisotropy
+    ),
+    // 5. CHACO — Forked swallowtail olive-and-charcoal pennant with PR Crown
+    createCustomPoleFlagTexture(
+      {
+        seed: 5,
+        shape: 'pennant',
+        layout: 'solid',
+        primaryColor: '#3d4530',
+        accentColor: '#dc2626',
+        emblemType: 'pr',
+        emblemCanvas: prCircleCanvas,
+        topText: 'LOS REDONDOS',
+        bottomText: 'CHACO',
+        textColor: '#f5efe2',
+        topTextColor: '#fca5a5',
+      },
+      maxAnisotropy
+    ),
+    // 6. SAN LUIS — Sunlit ochre/cream weathered cloth with official Callejeros logo
+    createCustomPoleFlagTexture(
+      {
+        seed: 6,
+        shape: 'torn_wide',
+        layout: 'solid',
+        primaryColor: '#c9a66b',
+        accentColor: '#7f1d1d',
+        emblemType: 'callejeros',
+        emblemCanvas: callejerosImg,
+        bottomText: 'SAN LUIS',
+        textColor: '#161311',
+        textStrokeColor: '#ede4d2',
+      },
+      maxAnisotropy
+    ),
+    // 7. RÍO NEGRO — Argentine celeste-blanco-celeste weathered trapo with Indio Solari
+    createCustomPoleFlagTexture(
+      {
+        seed: 7,
+        shape: 'landscape',
+        layout: 'arg_stripes',
+        primaryColor: '#4e88aa',
+        accentColor: '#171514',
+        emblemType: 'indio',
+        emblemCanvas: indioCoolCanvas,
+        topText: 'PATAGONIA',
+        bottomText: 'RÍO NEGRO',
+        textColor: '#f7f2e8',
+        topTextColor: '#f7f2e8',
+      },
+      maxAnisotropy
+    ),
+    // 8. JUJUY — Andean terracotta-orange & charcoal tall square trapo with La Renga Cóndor
+    createCustomPoleFlagTexture(
+      {
+        seed: 8,
+        shape: 'tall_square',
+        layout: 'band_h',
+        primaryColor: '#a84a24',
+        secondaryColor: '#211c19',
+        accentColor: '#fbbf24',
+        emblemType: 'condor',
+        emblemCanvas: condorCutoutCanvas,
+        topText: 'LA RENGA',
+        bottomText: 'JUJUY',
+        textColor: '#f7f1e3',
+        topTextColor: '#fde68a',
+      },
+      maxAnisotropy
+    ),
+    // 9. RESISTENCIA — Argentine celeste-blanco-celeste vertical banner with black La Renga Star
+    createCustomPoleFlagTexture(
+      {
+        seed: 9,
+        shape: 'vertical_banner',
+        layout: 'arg_stripes',
+        primaryColor: '#4e88aa',
+        accentColor: '#171514',
+        emblemType: 'star',
+        topText: 'CHACO',
+        bottomText: 'RESISTENCIA',
+        textColor: '#f7f2e8',
+        topTextColor: '#f7f2e8',
+        starColor: '#171514',
+      },
+      maxAnisotropy
+    ),
+    // 10. VIEDMA — Diagonal crimson/black slash pennant with white La Renga Star
+    createCustomPoleFlagTexture(
+      {
+        seed: 10,
+        shape: 'pennant',
+        layout: 'diagonal_split',
+        primaryColor: '#191615',
+        secondaryColor: '#8c1d18',
+        accentColor: '#f59e0b',
+        emblemType: 'star',
+        topText: 'RÍO NEGRO',
+        bottomText: 'VIEDMA',
+        textColor: '#fde68a',
+        topTextColor: '#f5efe2',
+        starColor: '#f5efe2',
+      },
+      maxAnisotropy
+    ),
+  ];
+
+  // Keep ALL 15 original flags prominently distributed alongside ALL 10 new province/city flags (25 total, zero deleted!)
+  return [
+    sheet1Flags[0], // 1. La Renga estrella roja/negra
+    sheet1Flags[6], // 2. Los Gardelitos (ícono oficial)
+    customArgFlags[0], // 3. MENDOZA (Cóndor La Renga)
+    sheet1Flags[3], // 4. El Banquete olla
+    sheet1Flags[7], // 5. Callejeros invisible (zapatilla)
+    customArgFlags[1], // 6. LA PLATA (PR Corona)
+    sheet2Flags[0], // 7. La Renga El Banquete
+    sheet1Flags[8], // 8. Pompeya Lugano Roc an Rol
+    customArgFlags[2], // 9. MAR DEL PLATA (Callejeros oficial)
+    sheet1Flags[5], // 10. Octubre Los Redondos
+    sheet2Flags[2], // 11. En el Baldío esqueleto
+    customArgFlags[3], // 12. BARILOCHE (Indio vertical)
+    sheet1Flags[2], // 13. Los Mismos de Siempre vertical
+    sheet2Flags[4], // 14. Mataderos El Banquete
+    customArgFlags[4], // 15. CHACO (PR Corona banderín)
+    sheet1Flags[1], // 16. A la Carga mi Rocioclan
+    customArgFlags[5], // 17. SAN LUIS (Callejeros ocre)
+    sheet2Flags[5], // 18. Ruta 40 calavera moto
+    customArgFlags[6], // 19. RÍO NEGRO (Indio celeste y blanco)
+    sheet1Flags[4], // 20. Oscuro Callejón
+    customArgFlags[7], // 21. JUJUY (Cóndor terracota)
+    sheet2Flags[1], // 22. Los Mismos de Siempre estrella roja
+    customArgFlags[8], // 23. RESISTENCIA (celeste y blanco vertical)
+    sheet2Flags[3], // 24. A la carga mi rocanrol
+    customArgFlags[9], // 25. VIEDMA (diagonal rojo/negro banderín)
   ];
 }
 
