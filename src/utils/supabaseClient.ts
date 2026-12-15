@@ -5,6 +5,20 @@ const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').trim().replace(/\
 const SUPABASE_ANON_KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
 
 const LOCAL_COMMUNITY_CACHE_KEY = 'la_renga_community_banquetes_v1';
+const LAST_PUBLISH_TS_KEY = 'la_renga_last_publish_ts_v1';
+const LAST_PUBLISH_SIG_KEY = 'la_renga_last_publish_sig_v1';
+const PUBLISH_COOLDOWN_MS = 60_000;
+
+export function getPublishCooldownRemainingSeconds(): number {
+  try {
+    const lastTs = Number(window.localStorage.getItem(LAST_PUBLISH_TS_KEY) || '0');
+    if (!lastTs) return 0;
+    const remainingMs = PUBLISH_COOLDOWN_MS - (Date.now() - lastTs);
+    return remainingMs > 0 ? Math.ceil(remainingMs / 1000) : 0;
+  } catch {
+    return 0;
+  }
+}
 
 export interface CommunityBanqueteRecord extends LeaderboardEntry {
   songIds: string[];
@@ -214,12 +228,21 @@ export async function publishCommunityBanquete(input: {
   albumsCount: number;
   badgesCount: number;
   songIds: string[];
-}): Promise<{ savedToSupabase: boolean; record: CommunityBanqueteRecord }> {
+}): Promise<{
+  savedToSupabase: boolean;
+  record: CommunityBanqueteRecord;
+  rateLimitedSeconds?: number;
+  duplicateBlocked?: boolean;
+}> {
+  const cleanBanqueteName = (input.banqueteName.trim() || 'Mi Banquete en Necochea').slice(0, 80);
+  const cleanAuthorName = (input.authorName.trim() || 'Renguero').slice(0, 60);
+  const cleanSongIds = input.songIds.slice(0, 36);
+
   const newLocalRecord: CommunityBanqueteRecord = {
     id: `usr-${Date.now()}`,
-    banqueteName: input.banqueteName.trim() || 'Mi Banquete en Necochea',
-    author: input.authorName.trim() || 'Renguero',
-    totalScore: input.totalScore,
+    banqueteName: cleanBanqueteName,
+    author: cleanAuthorName,
+    totalScore: Math.max(0, Math.min(10000, Math.round(input.totalScore))),
     rankTitle: input.rankTitle,
     openerTitle: input.openerTitle,
     closerTitle: input.closerTitle,
@@ -227,8 +250,32 @@ export async function publishCommunityBanquete(input: {
     badgesCount: input.badgesCount,
     dateLabel: 'Recién publicado',
     isPlayer: true,
-    songIds: input.songIds,
+    songIds: cleanSongIds,
   };
+
+  // Client-side anti-spam guard: 60s cooldown & duplicate submission check
+  const cooldownSecs = getPublishCooldownRemainingSeconds();
+  if (cooldownSecs > 0) {
+    return {
+      savedToSupabase: false,
+      record: newLocalRecord,
+      rateLimitedSeconds: cooldownSecs,
+    };
+  }
+
+  const signature = `${cleanAuthorName.toLowerCase()}|${cleanBanqueteName.toLowerCase()}|${cleanSongIds.join(',')}`;
+  try {
+    const lastSig = window.localStorage.getItem(LAST_PUBLISH_SIG_KEY);
+    if (lastSig && lastSig === signature) {
+      return {
+        savedToSupabase: false,
+        record: newLocalRecord,
+        duplicateBlocked: true,
+      };
+    }
+  } catch {
+    // Ignore storage errors
+  }
 
   const currentLocal = getLocalCommunityCache();
   const updatedLocal = [newLocalRecord, ...currentLocal]
@@ -236,7 +283,17 @@ export async function publishCommunityBanquete(input: {
     .slice(0, 40);
   saveLocalCommunityCache(updatedLocal);
 
+  const markPublishedNow = () => {
+    try {
+      window.localStorage.setItem(LAST_PUBLISH_TS_KEY, String(Date.now()));
+      window.localStorage.setItem(LAST_PUBLISH_SIG_KEY, signature);
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
   if (!isSupabaseConfigured()) {
+    markPublishedNow();
     return { savedToSupabase: false, record: newLocalRecord };
   }
 
@@ -270,12 +327,24 @@ export async function publishCommunityBanquete(input: {
       if (row && row.id) {
         newLocalRecord.id = String(row.id);
       }
+      markPublishedNow();
       return { savedToSupabase: true, record: newLocalRecord };
+    }
+
+    // Handle server-side rate-limit trigger gracefully
+    const errText = await response.text().catch(() => '');
+    if (errText.includes('rate_limit_exceeded')) {
+      return {
+        savedToSupabase: false,
+        record: newLocalRecord,
+        rateLimitedSeconds: 60,
+      };
     }
   } catch {
     // Fallback to local cache
   }
 
+  markPublishedNow();
   return { savedToSupabase: false, record: newLocalRecord };
 }
 

@@ -481,7 +481,11 @@ export default function App() {
   const handlePublishToGlobalRanking = async (
     banqueteName: string,
     authorName: string
-  ): Promise<{ savedToSupabase: boolean }> => {
+  ): Promise<{
+    savedToSupabase: boolean;
+    rateLimitedSeconds?: number;
+    duplicateBlocked?: boolean;
+  }> => {
     const uniqueAlbums = new Set(setlist.map((s) => s.album)).size;
     const res = await publishCommunityBanquete({
       banqueteName,
@@ -494,9 +498,15 @@ export default function App() {
       badgesCount: scoreResult.badges.length,
       songIds: setlist.map((s) => s.id),
     });
-    const refreshed = await fetchCommunityBanquetes(30);
-    setCommunityBanquetes(refreshed);
-    return { savedToSupabase: res.savedToSupabase };
+    if (!res.rateLimitedSeconds && !res.duplicateBlocked) {
+      const refreshed = await fetchCommunityBanquetes(30);
+      setCommunityBanquetes(refreshed);
+    }
+    return {
+      savedToSupabase: res.savedToSupabase,
+      rateLimitedSeconds: res.rateLimitedSeconds,
+      duplicateBlocked: res.duplicateBlocked,
+    };
   };
 
   const handleRegisterLeaderboardBanquete = (

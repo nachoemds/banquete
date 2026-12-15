@@ -40,17 +40,54 @@ create policy "Lectura publica de banquetes"
   to anon, authenticated
   using (true);
 
--- Política 2: Cualquier visitante puede PUBLICAR su Banquete en el Ranking Global
+-- Política 2: Cualquier visitante puede PUBLICAR su Banquete en el Ranking Global (con validación básica)
 drop policy if exists "Publicacion publica de banquetes" on public.banquetes_comunidad;
 create policy "Publicacion publica de banquetes"
   on public.banquetes_comunidad
   for insert
   to anon, authenticated
   with check (
-    char_length(banquete_name) >= 2
+    char_length(trim(banquete_name)) >= 2
     and char_length(banquete_name) <= 80
-    and char_length(author_name) >= 2
+    and char_length(trim(author_name)) >= 2
     and char_length(author_name) <= 60
     and total_score >= 0
     and total_score <= 10000
+    and albums_count >= 1
+    and albums_count <= 15
+    and badges_count >= 0
+    and badges_count <= 20
+    and coalesce(array_length(song_ids, 1), 0) between 1 and 36
   );
+
+-- Índice por autor + fecha para chequear rápido publicaciones repetidas
+create index if not exists idx_banquetes_comunidad_author_recent
+  on public.banquetes_comunidad (lower(author_name), created_at desc);
+
+-- Anti-spam en base de datos: bloquea más de 1 publicación por minuto con el mismo apodo
+create or replace function public.prevent_banquete_spam()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if exists (
+    select 1
+    from public.banquetes_comunidad
+    where lower(author_name) = lower(new.author_name)
+      and created_at > now() - interval '60 seconds'
+  ) then
+    raise exception 'rate_limit_exceeded: esperá 1 minuto antes de publicar otro Banquete.'
+      using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_prevent_banquete_spam on public.banquetes_comunidad;
+create trigger trg_prevent_banquete_spam
+  before insert on public.banquetes_comunidad
+  for each row
+  execute function public.prevent_banquete_spam();
+

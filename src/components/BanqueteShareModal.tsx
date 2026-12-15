@@ -35,7 +35,11 @@ interface BanqueteShareModalProps {
   onPublishToGlobalRanking: (
     banqueteName: string,
     authorName: string
-  ) => Promise<{ savedToSupabase: boolean }>;
+  ) => Promise<{
+    savedToSupabase: boolean;
+    rateLimitedSeconds?: number;
+    duplicateBlocked?: boolean;
+  }>;
 }
 
 export const BanqueteShareModal: React.FC<BanqueteShareModalProps> = ({
@@ -53,7 +57,10 @@ export const BanqueteShareModal: React.FC<BanqueteShareModalProps> = ({
   const [titleInput, setTitleInput] = useState<string>(banqueteTitle);
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const [publishing, setPublishing] = useState<boolean>(false);
-  const [publishedStatus, setPublishedStatus] = useState<string | null>(null);
+  const [publishedStatus, setPublishedStatus] = useState<{
+    type: 'success' | 'warning';
+    text: string;
+  } | null>(null);
   const [flyerDataUrl, setFlyerDataUrl] = useState<string>('');
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -307,11 +314,26 @@ export const BanqueteShareModal: React.FC<BanqueteShareModalProps> = ({
     setPublishedStatus(null);
     const res = await onPublishToGlobalRanking(cleanTitle, cleanAlias);
     setPublishing(false);
-    setPublishedStatus(
-      res.savedToSupabase
+    if (res.rateLimitedSeconds) {
+      setPublishedStatus({
+        type: 'warning',
+        text: `Esperá ${res.rateLimitedSeconds}s antes de volver a publicar en el Ranking Global (protección anti-spam).`,
+      });
+      return;
+    }
+    if (res.duplicateBlocked) {
+      setPublishedStatus({
+        type: 'warning',
+        text: 'Este mismo Banquete ya fue publicado recién. Cambiá algún tema o el título para subir uno nuevo.',
+      });
+      return;
+    }
+    setPublishedStatus({
+      type: 'success',
+      text: res.savedToSupabase
         ? '¡Publicado en el Ranking Global de Supabase y habilitado para Duelos!'
-        : '¡Guardado en el Ranking y en la caché de tu navegador!'
-    );
+        : '¡Guardado en el Ranking y en la caché de tu navegador!',
+    });
   };
 
   return (
@@ -518,8 +540,15 @@ export const BanqueteShareModal: React.FC<BanqueteShareModalProps> = ({
               </div>
 
               {publishedStatus && (
-                <div className="p-2.5 rounded bg-[#142417] border border-[#22c55e]/50 text-xs text-[#4ade80] font-medium">
-                  ✓ {publishedStatus}
+                <div
+                  className={
+                    publishedStatus.type === 'warning'
+                      ? 'p-2.5 rounded bg-[#271d0f] border border-[#f59e0b]/50 text-xs text-[#fbbf24] font-medium'
+                      : 'p-2.5 rounded bg-[#142417] border border-[#22c55e]/50 text-xs text-[#4ade80] font-medium'
+                  }
+                >
+                  {publishedStatus.type === 'warning' ? '⚠ ' : '✓ '}
+                  {publishedStatus.text}
                 </div>
               )}
             </div>
