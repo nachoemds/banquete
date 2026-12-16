@@ -61,6 +61,24 @@ export const BanqueteShareModal: React.FC<BanqueteShareModalProps> = ({
   const [flyerDataUrl, setFlyerDataUrl] = useState<string>('');
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const ticketImgRef = useRef<HTMLImageElement | null>(null);
+  const [ticketImgLoaded, setTicketImgLoaded] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!isOpen || ticketImgRef.current) return;
+    let cancelled = false;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      if (cancelled) return;
+      ticketImgRef.current = img;
+      setTicketImgLoaded(true);
+    };
+    img.src = '/assets/ticket-banquete.webp';
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     setAliasInput(playerAlias);
@@ -88,189 +106,213 @@ export const BanqueteShareModal: React.FC<BanqueteShareModalProps> = ({
     shareMessage
   )}&url=${encodeURIComponent(shareUrl)}`;
 
-  // Generate 1080x1920 Social Story / Flyer PNG on Canvas whenever inputs or setlist change
+  // Generate 1080x1920 lightweight Story Ticket JPEG on Canvas using the official ticket artwork
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !ticketImgLoaded || !ticketImgRef.current) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const W = 1080;
-    const H = 1920;
-    canvas.width = W;
-    canvas.height = H;
+    let cancelled = false;
 
-    // 1. Background Gradient (Necochea Night Sky -> Warm Bonfire Sand)
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-    bgGrad.addColorStop(0, '#091319');
-    bgGrad.addColorStop(0.45, '#130e0c');
-    bgGrad.addColorStop(1, '#1f130e');
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, W, H);
+    const renderTicket = () => {
+      if (cancelled || !ticketImgRef.current) return;
 
-    // Subtle hand-drawn crosshatch lines
-    ctx.strokeStyle = 'rgba(245, 158, 11, 0.06)';
-    ctx.lineWidth = 2;
-    for (let y = 0; y < H; y += 36) {
+      const W = 1080;
+      const H = 1920;
+      canvas.width = W;
+      canvas.height = H;
+
+      // Helper: fit text within maxWidth with ellipsis
+      const fitEllipsis = (text: string, maxWidth: number): string => {
+        if (ctx.measureText(text).width <= maxWidth) return text;
+        let trimmed = text;
+        while (trimmed.length > 1 && ctx.measureText(`${trimmed}…`).width > maxWidth) {
+          trimmed = trimmed.slice(0, -1);
+        }
+        return `${trimmed.trimEnd()}…`;
+      };
+
+      // Helper: shrink font size until text fits maxWidth
+      const fitFontSize = (
+        text: string,
+        maxWidth: number,
+        maxSize: number,
+        minSize: number,
+        weight: string,
+        family: string
+      ): number => {
+        let size = maxSize;
+        while (size > minSize) {
+          ctx.font = `${weight} ${size}px ${family}`;
+          if (ctx.measureText(text).width <= maxWidth) break;
+          size -= 1;
+        }
+        return size;
+      };
+
+      // 1. Draw base compressed ticket artwork (1080x1920)
+      ctx.drawImage(ticketImgRef.current, 0, 0, W, H);
+
+      // Safe dark interior of the top stub ("talonario"):
+      // Clean vertical hierarchy matching the designer mockup (y=58..296, x=116..670)
+      const stubLeft = 118;
+      const stubRight = 668;
+      const stubMaxW = stubRight - stubLeft;
+
+      const cleanAuthor = (aliasInput.trim() || 'Renguero').toUpperCase();
+      const cleanPlaylist = (titleInput.trim() || 'Mi Banquete en Necochea').toUpperCase();
+      const scoreText = `${scoreResult.totalScore.toLocaleString('es-AR')} PTS`;
+      const metaSubText = `${setlist.length} TEMAS`;
+
+      ctx.textBaseline = 'alphabetic';
+
+      // 2. Top Stub — Label + User Name
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#8fa8a1';
+      ctx.font = '700 17px "JetBrains Mono", monospace';
+      ctx.fillText('BANQUETE DE', stubLeft, 76);
+
+      const authorSize = fitFontSize(
+        cleanAuthor,
+        stubMaxW - 35,
+        38,
+        22,
+        '800',
+        '"Plus Jakarta Sans", sans-serif'
+      );
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `800 ${authorSize}px "Plus Jakarta Sans", sans-serif`;
+      ctx.fillText(fitEllipsis(cleanAuthor, stubMaxW - 35), stubLeft, 118);
+
+      // 3. Top Stub — Playlist Name (prominent antique gold)
+      const playlistSize = fitFontSize(
+        cleanPlaylist,
+        stubMaxW,
+        44,
+        24,
+        '400',
+        '"Germania One", Georgia, serif'
+      );
+      ctx.fillStyle = '#e8cc84';
+      ctx.font = `400 ${playlistSize}px "Germania One", Georgia, serif`;
+      ctx.fillText(fitEllipsis(cleanPlaylist, stubMaxW), stubLeft, 166);
+
+      // 4. Subtle antique-gold hairline divider
+      const divGrad = ctx.createLinearGradient(stubLeft - 6, 0, stubRight + 10, 0);
+      divGrad.addColorStop(0, 'rgba(216, 185, 110, 0.14)');
+      divGrad.addColorStop(0.15, 'rgba(216, 185, 110, 0.5)');
+      divGrad.addColorStop(0.85, 'rgba(216, 185, 110, 0.42)');
+      divGrad.addColorStop(1, 'rgba(216, 185, 110, 0.06)');
+      ctx.strokeStyle = divGrad;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(W, y + 18);
+      ctx.moveTo(stubLeft - 4, 184);
+      ctx.lineTo(stubRight + 8, 184);
       ctx.stroke();
+
+      // 5. Top Stub — Score Badge below the divider (slightly smaller than titles, crisp & bold)
+      ctx.font = '700 32px "JetBrains Mono", monospace';
+      const scoreW = ctx.measureText(scoreText).width;
+      ctx.font = '700 19px "JetBrains Mono", monospace';
+      const metaW = ctx.measureText(metaSubText).width;
+      const badgeW = Math.max(216, Math.max(scoreW, metaW) + 46);
+      const badgeH = 78;
+      const badgeX = stubLeft;
+      const badgeY = 208;
+
+      ctx.fillStyle = 'rgba(18, 45, 40, 0.78)';
+      ctx.strokeStyle = 'rgba(216, 185, 110, 0.55)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 11);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#e8cc84';
+      ctx.font = '700 32px "JetBrains Mono", monospace';
+      ctx.fillText(scoreText, badgeX + badgeW / 2, badgeY + 40);
+
+      ctx.fillStyle = '#7cdbb6';
+      ctx.font = '700 19px "JetBrains Mono", monospace';
+      ctx.fillText(metaSubText, badgeX + badgeW / 2, badgeY + 66);
+
+      // 6. Tracklist Panel over the artwork (between La Renga logo & date banner)
+      // Semi-transparent dark backdrop for high contrast while showing the illustration underneath
+      const displayedSongs = setlist.slice(0, 36);
+      const count = displayedSongs.length;
+
+      if (count > 0) {
+        const panelX = 76;
+        const panelW = W - panelX * 2; // 928px centered
+        const panelY = 1006;
+        const panelH = 374; // ends at y=1380, clear of "SÁBADO 30 ENERO 2027"
+        const padX = 24;
+        const padY = 18;
+
+        // Semi-transparent dark teal-obsidian panel with subtle gold edge
+        ctx.save();
+        ctx.fillStyle = 'rgba(7, 15, 17, 0.83)';
+        ctx.strokeStyle = 'rgba(216, 185, 110, 0.22)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(panelX, panelY, panelW, panelH, 14);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        const cols = count <= 18 ? 2 : 3;
+        const rowsPerCol = Math.ceil(count / cols);
+        const colGap = cols === 2 ? 28 : 18;
+        const innerW = panelW - padX * 2;
+        const innerH = panelH - padY * 2;
+        const colW = (innerW - colGap * (cols - 1)) / cols;
+
+        const maxRowH = cols === 2 ? 36 : 28.2;
+        const rowH = Math.min(maxRowH, innerH / Math.max(rowsPerCol, 1));
+        const totalBlockH = rowH * rowsPerCol;
+        const startY = panelY + padY + (innerH - totalBlockH) / 2;
+
+        const numFontSize = cols === 2 ? 19 : 16.5;
+        const titleFontSize = cols === 2 ? 21.5 : 18.5;
+        const numOffset = cols === 2 ? 38 : 33;
+
+        displayedSongs.forEach((song, idx) => {
+          const col = Math.floor(idx / rowsPerCol);
+          const row = idx % rowsPerCol;
+          const x = panelX + padX + col * (colW + colGap);
+          const y = startY + row * rowH + titleFontSize + (rowH - titleFontSize) * 0.22;
+
+          const isHighlight = idx === 0 || idx === count - 1;
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = isHighlight ? '#e8cc84' : '#6fb9a1';
+          ctx.font = `700 ${numFontSize}px "JetBrains Mono", monospace`;
+          ctx.fillText(String(idx + 1).padStart(2, '0'), x, y);
+
+          ctx.fillStyle = isHighlight ? '#f6e4b2' : '#f2ede2';
+          ctx.font = `700 ${titleFontSize}px "Plus Jakarta Sans", sans-serif`;
+          const maxTitleW = colW - numOffset - 2;
+          ctx.fillText(fitEllipsis(song.title, maxTitleW), x + numOffset, y);
+        });
+      }
+
+      // Export as lightweight JPEG (~260-340 KB instead of ~4 MB PNG)
+      setFlyerDataUrl(canvas.toDataURL('image/jpeg', 0.86));
+    };
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(renderTicket);
+    } else {
+      renderTicket();
     }
 
-    // 2. Outer Double Frame ("Don't Starve" Ink & Amber Border)
-    ctx.strokeStyle = '#4a382d';
-    ctx.lineWidth = 10;
-    ctx.strokeRect(32, 32, W - 64, H - 64);
-
-    ctx.strokeStyle = '#f59e0b';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(48, 48, W - 96, H - 96);
-
-    // 3. Top Header Banner
-    ctx.fillStyle = '#b91c1c';
-    ctx.fillRect(80, 82, W - 160, 56);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 26px "JetBrains Mono", monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText(
-      'PLAYA DE NECOCHEA · LA RENGA',
-      W / 2,
-      119
-    );
-
-    // Main Title
-    ctx.fillStyle = '#f5efe2';
-    ctx.font = 'bold 74px "Germania One", Georgia, serif';
-    ctx.fillText('LA RENGA · EL BANQUETE', W / 2, 220);
-
-    // Custom Banquete Title & Author
-    ctx.fillStyle = '#f59e0b';
-    ctx.font = 'bold 44px "Germania One", Georgia, serif';
-    ctx.fillText(
-      `"${(titleInput.trim() || 'Mi Banquete en Necochea').slice(0, 38)}"`,
-      W / 2,
-      284
-    );
-
-    ctx.fillStyle = '#d6c9b8';
-    ctx.font = '600 28px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(
-      `Lista de ${aliasInput.trim() || 'Renguero'}  ·  Invitado: ${
-        activeGuestTier.nickname
-      }`,
-      W / 2,
-      334
-    );
-
-    // 4. Score & Rank Box
-    ctx.fillStyle = '#18110e';
-    ctx.strokeStyle = '#ef4444';
-    ctx.lineWidth = 4;
-    ctx.fillRect(80, 370, W - 160, 150);
-    ctx.strokeRect(80, 370, W - 160, 150);
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#f59e0b';
-    ctx.font = 'bold 22px "JetBrains Mono", monospace';
-    ctx.fillText('TU BANQUETE', 115, 415);
-
-    ctx.fillStyle = '#f5efe2';
-    ctx.font = 'bold 44px "Germania One", Georgia, serif';
-    ctx.fillText(scoreResult.rankTitle, 115, 468);
-
-    ctx.fillStyle = '#a89984';
-    ctx.font = '500 22px "JetBrains Mono", monospace';
-    ctx.fillText(
-      `${setlist.length}/36 temas · ${scoreResult.totalDurationFormatted}`,
-      115,
-      504
-    );
-
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#9c8c79';
-    ctx.font = 'bold 22px "JetBrains Mono", monospace';
-    ctx.fillText('PUNTAJE', W - 115, 415);
-
-    ctx.fillStyle = '#ef4444';
-    ctx.font = 'bold 68px "JetBrains Mono", monospace';
-    ctx.fillText(
-      `${scoreResult.totalScore.toLocaleString('es-AR')} PTS`,
-      W - 115,
-      488
-    );
-
-    // 5. Two-Column Tracklist (#01 to #36)
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#f59e0b';
-    ctx.font = 'bold 24px "JetBrains Mono", monospace';
-    ctx.fillText('LISTA DE TEMAS:', 80, 568);
-
-    const startY = 610;
-    const rowH = 56;
-    const colW = (W - 180) / 2;
-
-    const displayedSongs = setlist.slice(0, 36);
-    displayedSongs.forEach((song, idx) => {
-      const col = idx < 18 ? 0 : 1;
-      const row = idx < 18 ? idx : idx - 18;
-      const x = 80 + col * (colW + 20);
-      const y = startY + row * rowH;
-
-      const isOpener = idx === 0;
-      const isCloser = idx === displayedSongs.length - 1;
-
-      ctx.fillStyle = isOpener
-        ? '#2b1911'
-        : isCloser
-        ? '#2b1212'
-        : '#140f0c';
-      ctx.strokeStyle = isOpener
-        ? '#f59e0b'
-        : isCloser
-        ? '#ef4444'
-        : '#2b201a';
-      ctx.lineWidth = 2;
-      ctx.fillRect(x, y, colW, rowH - 8);
-      ctx.strokeRect(x, y, colW, rowH - 8);
-
-      ctx.fillStyle = isOpener || isCloser ? '#fbbf24' : '#8c7c68';
-      ctx.font = 'bold 22px "JetBrains Mono", monospace';
-      ctx.fillText(String(idx + 1).padStart(2, '0'), x + 14, y + 32);
-
-      ctx.fillStyle = '#f5efe2';
-      ctx.font = 'bold 23px "Plus Jakarta Sans", sans-serif';
-      const maxTitle = song.title.length > 25 ? `${song.title.slice(0, 24)}…` : song.title;
-      ctx.fillText(maxTitle, x + 58, y + 32);
-    });
-
-    // 6. Footer CTA Banner
-    ctx.fillStyle = '#19120e';
-    ctx.strokeStyle = '#4a382d';
-    ctx.lineWidth = 3;
-    ctx.fillRect(80, H - 185, W - 160, 110);
-    ctx.strokeRect(80, H - 185, W - 160, 110);
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#f59e0b';
-    ctx.font = 'bold 28px "Germania One", Georgia, serif';
-    ctx.fillText(
-      '¿TE ANIMÁS A ARMAR TU LISTA EN NECOCHEA?',
-      W / 2,
-      H - 138
-    );
-
-    ctx.fillStyle = '#c5b8a5';
-    ctx.font = '500 22px "JetBrains Mono", monospace';
-    ctx.fillText(
-      'Los Mismos de Siempre · banquete-rengo.vercel.app',
-      W / 2,
-      H - 98
-    );
-
-    setFlyerDataUrl(canvas.toDataURL('image/png'));
-  }, [isOpen, aliasInput, titleInput, setlist, scoreResult, activeGuestTier]);
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, ticketImgLoaded, aliasInput, titleInput, setlist, scoreResult, activeGuestTier]);
 
   if (!isOpen) return null;
 
@@ -294,7 +336,7 @@ export const BanqueteShareModal: React.FC<BanqueteShareModalProps> = ({
     const safeName = (aliasInput.trim() || 'renguero')
       .toLowerCase()
       .replace(/[^a-z0-9_-]/g, '-');
-    link.download = `banquete-la-renga-${safeName}.png`;
+    link.download = `ticket-banquete-la-renga-${safeName}.jpg`;
     link.href = flyerDataUrl;
     document.body.appendChild(link);
     link.click();
@@ -348,7 +390,7 @@ export const BanqueteShareModal: React.FC<BanqueteShareModalProps> = ({
                 Compartí tu Banquete
               </h2>
               <p className="text-xs text-[#a89984]">
-                Mandale tu lista a tus amigos, bajá el flyer para historias o subila al Ranking.
+                Mandale tu lista a tus amigos, bajá tu ticket para historias o subila al Ranking.
               </p>
             </div>
           </div>
@@ -480,7 +522,7 @@ export const BanqueteShareModal: React.FC<BanqueteShareModalProps> = ({
                   className="px-4 py-2 text-xs font-bold bg-[#b91c1c] hover:bg-[#dc2626] text-white rounded flex items-center gap-1.5 cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
-                  <span>Descargar flyer</span>
+                  <span>Descargar ticket</span>
                 </button>
               </div>
             </div>
@@ -537,11 +579,11 @@ export const BanqueteShareModal: React.FC<BanqueteShareModalProps> = ({
             </div>
           </div>
 
-          {/* Right Column (5 cols): Live Preview of the Generated Social Flyer */}
+          {/* Right Column (5 cols): Live Preview of the Generated Story Ticket */}
           <div className="lg:col-span-5 flex flex-col items-center justify-between sketch-card rounded p-4 bg-[#0d0a09]">
             <div className="w-full flex items-center justify-between mb-2">
               <span className="text-xs font-mono text-[#d6c9b8]">
-                FLYER PARA HISTORIAS
+                TICKET PARA HISTORIAS
               </span>
               <button
                 type="button"
@@ -556,12 +598,12 @@ export const BanqueteShareModal: React.FC<BanqueteShareModalProps> = ({
             {flyerDataUrl ? (
               <img
                 src={flyerDataUrl}
-                alt="Flyer de tu Banquete de La Renga"
+                alt="Ticket de tu Banquete de La Renga"
                 className="max-h-[420px] w-auto rounded border border-[#4a382d] shadow-xl object-contain"
               />
             ) : (
               <div className="h-[400px] flex items-center justify-center text-xs text-[#8c7c68]">
-                Armando flyer...
+                Armando ticket...
               </div>
             )}
 

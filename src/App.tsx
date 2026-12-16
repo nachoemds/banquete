@@ -1,5 +1,5 @@
 // src/App.tsx
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   Flame,
   Trophy,
@@ -142,37 +142,40 @@ export default function App() {
     saveGameProgress(gameProgress);
   }, [gameProgress]);
 
-  useEffect(() => {
-    fetchCommunityBanquetes(30).then((records) => {
-      if (sharedFriendBanquete) {
-        const friendRec: CommunityBanqueteRecord = {
-          id: 'shared-friend',
-          banqueteName: sharedFriendBanquete.title,
-          author: sharedFriendBanquete.author,
-          totalScore: sharedFriendBanquete.score,
-          openerTitle:
-            LA_RENGA_SONGS.find((s) => s.id === sharedFriendBanquete.songIds[0])
-              ?.title || 'Apertura',
-          closerTitle:
-            LA_RENGA_SONGS.find(
-              (s) =>
-                s.id ===
-                sharedFriendBanquete.songIds[
-                  sharedFriendBanquete.songIds.length - 1
-                ]
-            )?.title || 'Cierre',
-          albumsCount: 8,
-          badgesCount: 4,
-          dateLabel: 'Invitación Amigo',
-          isPlayer: false,
-          songIds: sharedFriendBanquete.songIds,
-        };
-        setCommunityBanquetes([friendRec, ...records]);
-      } else {
-        setCommunityBanquetes(records);
-      }
-    });
+  const refreshCommunityBanquetes = useCallback(async () => {
+    const records = await fetchCommunityBanquetes(500);
+    if (sharedFriendBanquete) {
+      const friendRec: CommunityBanqueteRecord = {
+        id: 'shared-friend',
+        banqueteName: sharedFriendBanquete.title,
+        author: sharedFriendBanquete.author,
+        totalScore: sharedFriendBanquete.score,
+        openerTitle:
+          LA_RENGA_SONGS.find((s) => s.id === sharedFriendBanquete.songIds[0])
+            ?.title || 'Apertura',
+        closerTitle:
+          LA_RENGA_SONGS.find(
+            (s) =>
+              s.id ===
+              sharedFriendBanquete.songIds[
+                sharedFriendBanquete.songIds.length - 1
+              ]
+          )?.title || 'Cierre',
+        albumsCount: 8,
+        badgesCount: 4,
+        dateLabel: 'Invitación Amigo',
+        isPlayer: false,
+        songIds: sharedFriendBanquete.songIds,
+      };
+      setCommunityBanquetes([friendRec, ...records]);
+    } else {
+      setCommunityBanquetes(records);
+    }
   }, [sharedFriendBanquete]);
+
+  useEffect(() => {
+    refreshCommunityBanquetes();
+  }, [refreshCommunityBanquetes]);
 
   const handleSaveProfile = (alias: string, title: string) => {
     setGameProgress((prev) => ({
@@ -499,8 +502,7 @@ export default function App() {
       songIds: setlist.map((s) => s.id),
     });
     if (!res.rateLimitedSeconds && !res.duplicateBlocked) {
-      const refreshed = await fetchCommunityBanquetes(30);
-      setCommunityBanquetes(refreshed);
+      await refreshCommunityBanquetes();
     }
     return {
       savedToSupabase: res.savedToSupabase,
@@ -545,7 +547,7 @@ export default function App() {
     setGameProgress((prev) => {
       const mergedBoard = [...prev.leaderboard, newEntry]
         .sort((a, b) => b.totalScore - a.totalScore)
-        .slice(0, 12);
+        .slice(0, 200);
       const nextTickets = [newTicket, ...prev.tickets].slice(0, 20);
       const trophies = new Set(prev.earnedTrophyIds);
       if (nextTickets.length >= 4) {
@@ -1382,6 +1384,7 @@ export default function App() {
           onFocusStage3D={() => setCameraPreset('stage')}
           onOpenBuilder={() => setActiveModal('builder')}
           onOpenShare={() => setActiveModal('share')}
+          onRefreshRanking={refreshCommunityBanquetes}
         />
 
         {/* MODAL 7: ONBOARDING INTERACTIVO ("GUÍA RÁPIDA DEL BANQUETE") */}

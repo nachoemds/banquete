@@ -135,7 +135,7 @@ function saveLocalCommunityCache(records: CommunityBanqueteRecord[]): void {
   try {
     window.localStorage.setItem(
       LOCAL_COMMUNITY_CACHE_KEY,
-      JSON.stringify(records.slice(0, 40))
+      JSON.stringify(records.slice(0, 500))
     );
   } catch {
     // Ignore storage errors
@@ -143,11 +143,11 @@ function saveLocalCommunityCache(records: CommunityBanqueteRecord[]): void {
 }
 
 /**
- * Trae el Ranking Global de Banquetes desde Supabase (si está configurado)
- * o combina con la caché local para que siempre haya usuarios con quienes batallar.
+ * Trae todas las listas de la comunidad desde Supabase (si está configurado)
+ * y las combina con las locales para unir todas las listas creadas por usuarios.
  */
 export async function fetchCommunityBanquetes(
-  limit = 25
+  limit = 500
 ): Promise<CommunityBanqueteRecord[]> {
   const localRecords = getLocalCommunityCache();
 
@@ -200,8 +200,24 @@ export async function fetchCommunityBanquetes(
       }));
 
       if (mapped.length > 0) {
-        saveLocalCommunityCache(mapped);
-        return mapped;
+        const seen = new Set(
+          mapped.map(
+            (r) =>
+              `${r.author.trim().toLowerCase()}|${r.banqueteName.trim().toLowerCase()}|${r.totalScore}`
+          )
+        );
+        const unsyncedLocal = localRecords.filter(
+          (l) =>
+            l.isPlayer &&
+            !seen.has(
+              `${l.author.trim().toLowerCase()}|${l.banqueteName.trim().toLowerCase()}|${l.totalScore}`
+            )
+        );
+        const combined = [...mapped, ...unsyncedLocal]
+          .sort((a, b) => b.totalScore - a.totalScore)
+          .slice(0, limit);
+        saveLocalCommunityCache(combined);
+        return combined;
       }
     }
   } catch {
@@ -280,7 +296,7 @@ export async function publishCommunityBanquete(input: {
   const currentLocal = getLocalCommunityCache();
   const updatedLocal = [newLocalRecord, ...currentLocal]
     .sort((a, b) => b.totalScore - a.totalScore)
-    .slice(0, 40);
+    .slice(0, 500);
   saveLocalCommunityCache(updatedLocal);
 
   const markPublishedNow = () => {

@@ -459,7 +459,7 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
                     Guardá y compartí tu lista
                   </h3>
                   <p className="mt-1.5 text-xs text-[#a89984] leading-relaxed">
-                    Cuando termines, sacá tu <strong className="text-[#f5efe2]">Entrada del Banquete</strong> para sumarte al Ranking o tocá <strong className="text-[#f59e0b]">Compartir</strong> arriba a la derecha para mandar el link o bajar el flyer.
+                    Cuando termines, sacá tu <strong className="text-[#f5efe2]">Entrada del Banquete</strong> para sumarte al Ranking o tocá <strong className="text-[#f59e0b]">Compartir</strong> arriba a la derecha para mandar el link o bajar tu ticket.
                   </p>
                 </div>
               </div>
@@ -474,7 +474,7 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
                     Tu nombre y el de tu Banquete
                   </h4>
                   <p className="text-xs text-[#a89984]">
-                    Va a aparecer en tu entrada, en el flyer y en el Ranking.
+                    Va a aparecer en tu entrada, en tu ticket para historias y en el Ranking.
                   </p>
                 </div>
               </div>
