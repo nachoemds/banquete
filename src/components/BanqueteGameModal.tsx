@@ -163,13 +163,13 @@ export const BanqueteGameModal: React.FC<BanqueteGameModalProps> = ({
     id: 'preview',
     serialNumber: 'BNQ-2026',
     title: customBanqueteName.trim() || 'Mi Banquete en Necochea',
-    subtitle: `Curado por ${customAuthorName.trim() || 'Renguero'} · ${setlist.length}/36 Canciones`,
+    subtitle: `De ${customAuthorName.trim() || 'Renguero'} · ${setlist.length}/36 temas`,
     venue: 'Playa de Necochea · Escenario Principal',
     dateIssued: 'Temporada 2026',
     score: playerScore.totalScore,
     mode: 'setlist',
-    openerTitle: setlist[0]?.title || 'Sin Apertura',
-    closerTitle: setlist[setlist.length - 1]?.title || 'Sin Cierre',
+    openerTitle: setlist[0]?.title || 'Sin apertura',
+    closerTitle: setlist[setlist.length - 1]?.title || 'Sin cierre',
     stampText: playerScore.rankTitle.toUpperCase(),
     badgesEarned: playerScore.badges,
   };
@@ -197,8 +197,8 @@ export const BanqueteGameModal: React.FC<BanqueteGameModalProps> = ({
           <div className="min-w-0">
             <h2 className="text-xl sm:text-2xl font-rock tracking-wide text-[#f5efe2] truncate">
               {activeTab === 'camarin'
-                ? 'Camarín del Banquete'
-                : 'Ranking & Mi Entrada'}
+                ? 'Camarín'
+                : 'Ranking y mi entrada'}
             </h2>
             <p className="text-[11px] sm:text-xs text-[#a89984] font-mono tabular-nums">
               Tu lista: <strong className="text-[#ef4444]">{setlist.length}/36</strong> temas ·{' '}
@@ -231,7 +231,7 @@ export const BanqueteGameModal: React.FC<BanqueteGameModalProps> = ({
             }`}
           >
             <Sparkles className="w-4 h-4" />
-            <span>Camarín ({unlockedGuestsCount}/5 Invitados &amp; Efectos)</span>
+            <span>Camarín ({unlockedGuestsCount}/5 invitados)</span>
           </button>
 
           <button
@@ -244,7 +244,7 @@ export const BanqueteGameModal: React.FC<BanqueteGameModalProps> = ({
             }`}
           >
             <Trophy className="w-4 h-4" />
-            <span>Ranking &amp; Mi Entrada</span>
+            <span>Ranking y mi entrada</span>
           </button>
         </div>
 
@@ -260,14 +260,14 @@ export const BanqueteGameModal: React.FC<BanqueteGameModalProps> = ({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <h3 className="text-lg font-rock tracking-wide text-[#f5efe2]">
-                      Invitados al Escenario (Solo 1 a la vez)
+                      Invitados al escenario
                     </h3>
                     <p className="text-xs text-[#a89984]">
-                      Se destraban sumando canciones a tu lista:{' '}
+                      Se destraban sumando temas:{' '}
                       <span className="text-[#f59e0b] font-mono">
-                        6 · 12 · 18 · 26 · 36 temas
+                        6 · 12 · 18 · 26 · 36
                       </span>
-                      . Elegí quién zapará con Chizzo, Tete y Tanque.
+                      . Elegí quién sube a zapar con Chizzo, Tete y Tanque (uno a la vez).
                     </p>
                   </div>
 
@@ -281,7 +281,7 @@ export const BanqueteGameModal: React.FC<BanqueteGameModalProps> = ({
                           : 'bg-[#1a1411] text-[#a89984] border-[#3a2c24] hover:text-white'
                       }`}
                     >
-                      {isGuestOnStage ? '★ Invitado visible' : 'Invitado oculto'}
+                      {isGuestOnStage ? '★ En escena' : 'Sin invitado'}
                     </button>
                     <button
                       type="button"
@@ -292,7 +292,7 @@ export const BanqueteGameModal: React.FC<BanqueteGameModalProps> = ({
                       className="px-3 py-1.5 text-xs font-semibold bg-[#241b17] hover:bg-[#332721] text-[#f5efe2] border border-[#544034] rounded flex items-center gap-1.5 cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5 text-[#f59e0b]" />
-                      <span>Ver Escenario</span>
+                      <span>Ver escenario</span>
                     </button>
                   </div>
                 </div>
@@ -416,10 +416,10 @@ export const BanqueteGameModal: React.FC<BanqueteGameModalProps> = ({
               <section className="space-y-3 pt-4 border-t border-[#2e231d]">
                 <div>
                   <h3 className="text-lg font-rock tracking-wide text-[#f5efe2]">
-                    Efectos del Escenario 3D
+                    Efectos del escenario
                   </h3>
                   <p className="text-xs text-[#a89984]">
-                    También se destraban automáticamente a medida que crece tu lista (10, 20 y 30 temas).
+                    Se destraban al llegar a 10, 20 y 30 temas en tu lista.
                   </p>
                 </div>
 
@@ -470,7 +470,7 @@ export const BanqueteGameModal: React.FC<BanqueteGameModalProps> = ({
                             }`}
                           >
                             <Flame className="w-3.5 h-3.5" />
-                            <span>{isEnabled ? 'Activado en 3D (Apagar)' : 'Encender en el Escenario'}</span>
+                            <span>{isEnabled ? 'Prendido (Apagar)' : 'Prender'}</span>
                           </button>
                         ) : (
                           <div className="space-y-1.5">
@@ -506,7 +506,7 @@ export const BanqueteGameModal: React.FC<BanqueteGameModalProps> = ({
                 <div className="rounded p-4 bg-[#f2e5cb] text-[#1a1410] border-2 border-[#0e0a08] shadow-xl space-y-3">
                   <div className="flex items-center justify-between border-b-2 border-dashed border-[#6b563c] pb-2">
                     <span className="text-[11px] font-mono font-bold tracking-wider uppercase text-[#7c2d12]">
-                      ENTRADA OFICIAL · EL BANQUETE
+                      ENTRADA · EL BANQUETE
                     </span>
                     <span className="text-[11px] font-mono font-bold text-[#1a1410]">
                       #{previewTicket.serialNumber}
@@ -554,7 +554,7 @@ export const BanqueteGameModal: React.FC<BanqueteGameModalProps> = ({
                 {/* Quick Publish Controls */}
                 <div className="sketch-card rounded p-4 border border-[#3a2c24] bg-[#191310] space-y-3">
                   <div className="text-xs font-semibold text-[#f5efe2]">
-                    Guardá tu Entrada y sumate al Ranking
+                    Guardá tu entrada y sumate al Ranking
                   </div>
 
                   <div className="space-y-2">
@@ -585,8 +585,8 @@ export const BanqueteGameModal: React.FC<BanqueteGameModalProps> = ({
                       <Ticket className="w-4 h-4" />
                       <span>
                         {justPublished
-                          ? '¡Publicado en el Ranking!'
-                          : 'Emitir Entrada y Publicar'}
+                          ? '¡Subido al Ranking!'
+                          : 'Guardar y publicar'}
                       </span>
                     </button>
                     <button
@@ -612,7 +612,7 @@ export const BanqueteGameModal: React.FC<BanqueteGameModalProps> = ({
                       Ranking del Banquete
                     </h3>
                     <p className="text-xs text-[#a89984]">
-                      Los mejores setlists de la comunidad. Podés cargar cualquiera en tu playa 3D.
+                      Las listas mejor puntuadas. Tocá Play en cualquiera para cargarla en la playa.
                     </p>
                   </div>
                 </div>
@@ -663,7 +663,7 @@ export const BanqueteGameModal: React.FC<BanqueteGameModalProps> = ({
                               onLoadSetlistToBeach(entry.songIds!);
                               onClose();
                             }}
-                            title="Cargar esta lista en tu escenario 3D"
+                            title="Cargar esta lista en la playa"
                             className="p-1.5 rounded bg-[#241b17] hover:bg-[#b91c1c] text-[#f5efe2] border border-[#3a2c24] cursor-pointer transition-colors"
                           >
                             <Play className="w-3.5 h-3.5" />

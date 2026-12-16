@@ -353,14 +353,14 @@ export const VisualSetlistBuilderModal: React.FC<VisualSetlistBuilderModalProps>
             <div>
               <div className="flex items-center gap-2.5">
                 <h2 className="text-lg md:text-2xl font-rock tracking-wide text-[#f5efe2]">
-                  Batea de Discos &amp; Armador del Banquete
+                  Discos y armado de lista
                 </h2>
                 <span className="px-2 py-0.5 text-xs font-mono font-bold rounded bg-[#2b1814] text-[#f59e0b] border border-[#f59e0b]/40">
                   {setlist.length} / 36 TEMAS
                 </span>
               </div>
               <p className="text-[11px] text-[#a89984] hidden sm:block">
-                Arrastrá canciones para cambiar el orden o soltalas encima de un puesto para reemplazarlo. También podés tocar un puesto de tu lista para reemplazarlo.
+                Elegí temas de los 11 discos, arrastralos para ordenar o tocá un puesto de tu lista para cambiarlo.
               </p>
             </div>
           </div>
@@ -376,7 +376,7 @@ export const VisualSetlistBuilderModal: React.FC<VisualSetlistBuilderModalProps>
               }`}
             >
               <Sparkles className="w-3.5 h-3.5 text-[#f59e0b]" />
-              <span>Shows Históricos</span>
+              <span>Listas armadas</span>
             </button>
 
             {setlist.length < 36 && (
@@ -418,7 +418,7 @@ export const VisualSetlistBuilderModal: React.FC<VisualSetlistBuilderModalProps>
         {showPresetsBar && (
           <div className="px-4 py-2 bg-[#1b1410] border-b border-[#3a2c24] flex flex-wrap items-center justify-between gap-2 shrink-0">
             <span className="text-xs font-mono text-[#f59e0b]">
-              CARGAR UN BANQUETE COMPLETO DE 36 TEMAS:
+              CARGAR UNA LISTA COMPLETA DE 36 TEMAS:
             </span>
             <div className="flex flex-wrap items-center gap-2">
               {PRESET_BANQUETES.map((preset) => (
@@ -445,10 +445,10 @@ export const VisualSetlistBuilderModal: React.FC<VisualSetlistBuilderModalProps>
             <div className="flex items-center gap-2.5 min-w-0">
               <span className="px-2 py-0.5 text-xs font-mono font-bold rounded bg-[#f59e0b] text-black shrink-0 flex items-center gap-1">
                 <ArrowLeftRight className="w-3.5 h-3.5" />
-                <span>MODO REEMPLAZO · PUESTO #{String(replacingSlotIndex + 1).padStart(2, '0')}</span>
+                <span>CAMBIANDO PUESTO #{String(replacingSlotIndex + 1).padStart(2, '0')}</span>
               </span>
               <p className="text-xs text-[#f5efe2] truncate">
-                Vas a cambiar <strong className="text-[#fbbf24]">"{replacingTargetSong.title}"</strong> por la canción que elijas en el catálogo de la izquierda.
+                Elegí el tema que va a reemplazar a <strong className="text-[#fbbf24]">"{replacingTargetSong.title}"</strong>.
               </p>
             </div>
             <button
@@ -457,7 +457,7 @@ export const VisualSetlistBuilderModal: React.FC<VisualSetlistBuilderModalProps>
               className="px-2.5 py-1 text-xs font-bold bg-[#140f0d] hover:bg-[#2c211c] text-[#fbbf24] border border-[#f59e0b]/50 rounded flex items-center gap-1 cursor-pointer shrink-0"
             >
               <X className="w-3.5 h-3.5" />
-              <span>Cancelar selección</span>
+              <span>Cancelar</span>
             </button>
           </div>
         )}
@@ -517,8 +517,8 @@ export const VisualSetlistBuilderModal: React.FC<VisualSetlistBuilderModalProps>
                     <Disc className="w-4 h-4" />
                     <span>
                       {isShowingSongsView
-                        ? '← Volver a las Portadas'
-                        : 'Portadas Grandes (11 Discos)'}
+                        ? '← Volver a los discos'
+                        : 'Discos (11)'}
                     </span>
                   </button>
 
@@ -535,7 +535,7 @@ export const VisualSetlistBuilderModal: React.FC<VisualSetlistBuilderModalProps>
                     }`}
                   >
                     <Music className="w-3.5 h-3.5 text-[#f59e0b]" />
-                    <span>Ver Todos los Temas ({catalogSongs.length})</span>
+                    <span>Todos los temas ({catalogSongs.length})</span>
                   </button>
                 </div>
 
@@ -551,7 +551,7 @@ export const VisualSetlistBuilderModal: React.FC<VisualSetlistBuilderModalProps>
                         setBrowseStage('songs');
                       }
                     }}
-                    placeholder="Buscar canción en todos los discos..."
+                    placeholder="Buscar tema o disco..."
                     className="w-full pl-9 pr-8 py-1.5 text-xs bg-[#0d0a09] border border-[#3a2c24] rounded text-[#f5efe2] placeholder-[#756756] focus:outline-none focus:border-[#f59e0b]"
                   />
                   {searchQuery && (
@@ -677,15 +677,15 @@ export const VisualSetlistBuilderModal: React.FC<VisualSetlistBuilderModalProps>
                     <div>
                       <h3 className="text-base md:text-lg font-rock tracking-wide text-[#fbbf24]">
                         {replacingTargetSong
-                          ? `Elegí un Disco para buscar el reemplazo del Puesto #${String((replacingSlotIndex ?? 0) + 1).padStart(2, '0')}`
-                          : 'Seleccioná un Disco para Meterte en su Lista de Temas'}
+                          ? `Elegí un disco para cambiar el puesto #${String((replacingSlotIndex ?? 0) + 1).padStart(2, '0')}`
+                          : 'Elegí un disco'}
                       </h3>
                       <p className="text-xs text-[#a89984]">
-                        Cada portada te abre todos los temas de ese álbum en orden original.
+                        Tocá cualquier tapa para ver sus temas.
                       </p>
                     </div>
                     <span className="text-xs font-mono text-[#c5b8a5] hidden sm:inline">
-                      11 Discos Oficiales · {catalogSongs.length} Temas
+                      11 discos · {catalogSongs.length} temas
                     </span>
                   </div>
 
@@ -797,7 +797,7 @@ export const VisualSetlistBuilderModal: React.FC<VisualSetlistBuilderModalProps>
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="px-2 py-0.5 text-[10px] font-mono font-bold uppercase rounded bg-[#b91c1c] text-white">
-                              DISCO ABIERTO · {activeAlbumMeta.year}
+                              {activeAlbumMeta.year}
                             </span>
                             <span className="px-2 py-0.5 text-[10px] font-mono rounded bg-[#120d0b] text-[#fbbf24] border border-[#4a382d]">
                               {albumCountsInSetlist[activeAlbumMeta.name] || 0} /{' '}
@@ -811,8 +811,8 @@ export const VisualSetlistBuilderModal: React.FC<VisualSetlistBuilderModalProps>
                           </h3>
                           <p className="text-xs text-[#c5b8a5]">
                             {replacingTargetSong
-                              ? `Hacé clic o arrastrá cualquier tema de abajo para reemplazar el puesto #${String((replacingSlotIndex ?? 0) + 1).padStart(2, '0')} ("${replacingTargetSong.title}").`
-                              : `Arte: ${activeAlbumMeta.coverMotif} · Hacé clic para sumar o arrastrá un tema sobre cualquier puesto de tu lista a la derecha.`}
+                              ? `Elegí un tema para cambiar el puesto #${String((replacingSlotIndex ?? 0) + 1).padStart(2, '0')} ("${replacingTargetSong.title}").`
+                              : 'Sumá temas con un clic o arrastralos directo a tu lista.'}
                           </p>
                         </div>
                       </div>
@@ -996,18 +996,18 @@ export const VisualSetlistBuilderModal: React.FC<VisualSetlistBuilderModalProps>
                                   </span>
 
                                   <span className="text-[10px] font-mono tabular-nums text-[#8c7c68]">
-                                    {song.duration} · {song.tempoBpm} BPM
+                                    {song.duration}
                                   </span>
 
                                   {song.isIdealOpener && (
                                     <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-[#d97706]/20 text-[#fbbf24] border border-[#f59e0b]/40">
-                                      🎯 Apertura #01
+                                      Apertura #01
                                     </span>
                                   )}
 
                                   {song.isIdealCloser && (
                                     <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-[#dc2626]/25 text-[#fca5a5] border border-[#ef4444]/40">
-                                      🏁 Cierre #36
+                                      Cierre #36
                                     </span>
                                   )}
                                 </div>
@@ -1114,7 +1114,7 @@ export const VisualSetlistBuilderModal: React.FC<VisualSetlistBuilderModalProps>
                     </span>
                   </h3>
                   <p className="text-[11px] text-[#9c8c79] font-mono">
-                    Arrastrá <span className="text-[#4ade80]">entre medio</span> para agregar, o <span className="text-[#fbbf24]">encima</span> de un tema para reemplazarlo
+                    Arrastrá <span className="text-[#4ade80]">entre dos temas</span> para intercalar, o <span className="text-[#fbbf24]">encima</span> para cambiarlo
                   </p>
                 </div>
 
@@ -1136,7 +1136,7 @@ export const VisualSetlistBuilderModal: React.FC<VisualSetlistBuilderModalProps>
                         : 'bg-[#1d1512] text-[#a89984] border-[#3a2c24]'
                     }`}
                   >
-                    {hasHablandoAtEnd ? '✓ Cierre Ritual' : '○ Cierre Ritual'}
+                    {hasHablandoAtEnd ? '✓ Cierre #36' : '○ Cierre #36'}
                   </span>
                 </div>
               </div>
@@ -1185,10 +1185,10 @@ export const VisualSetlistBuilderModal: React.FC<VisualSetlistBuilderModalProps>
                 <div className="h-full flex flex-col items-center justify-center text-center p-6 text-[#8c7c68] border-2 border-dashed border-[#2c221d] rounded">
                   <Disc className="w-12 h-12 mb-3 stroke-1 text-[#f59e0b]" />
                   <p className="text-base font-rock tracking-wide text-[#f5efe2]">
-                    Tu lista del Banquete está esperando el primer tema
+                    Tu lista todavía está vacía
                   </p>
                   <p className="text-xs mt-1 max-w-xs text-[#a89984]">
-                    Entrá a cualquiera de las portadas grandes a la izquierda y hacé clic o arrastrá canciones hacia acá.
+                    Elegí un disco a la izquierda y sumá los primeros temas.
                   </p>
                   <button
                     type="button"
@@ -1196,7 +1196,7 @@ export const VisualSetlistBuilderModal: React.FC<VisualSetlistBuilderModalProps>
                     className="mt-4 px-4 py-2 text-xs font-semibold bg-[#b91c1c] hover:bg-[#dc2626] text-white rounded flex items-center gap-1.5 cursor-pointer"
                   >
                     <Shuffle className="w-3.5 h-3.5" />
-                    <span>Armar 36 Canciones Automáticamente</span>
+                    <span>Completar 36 temas al azar</span>
                   </button>
                 </div>
               ) : (
@@ -1273,7 +1273,7 @@ export const VisualSetlistBuilderModal: React.FC<VisualSetlistBuilderModalProps>
                           <Plus className="w-3.5 h-3.5" />
                           <span>
                             {draggedCatalogSong
-                              ? `SOLTAR ENTRE MEDIO PARA AGREGAR EN EL PUESTO #${String(idx + 1).padStart(2, '0')} (SIN REEMPLAZAR)`
+                              ? `SOLTAR ACÁ PARA SUMAR EN #${String(idx + 1).padStart(2, '0')}`
                               : `MOVER AL PUESTO #${String(idx + 1).padStart(2, '0')}`}
                           </span>
                         </div>
@@ -1485,7 +1485,7 @@ export const VisualSetlistBuilderModal: React.FC<VisualSetlistBuilderModalProps>
                           <Plus className="w-3.5 h-3.5" />
                           <span>
                             {draggedCatalogSong
-                              ? `SOLTAR ENTRE MEDIO PARA AGREGAR EN EL PUESTO #${String(idx + 2).padStart(2, '0')} (SIN REEMPLAZAR)`
+                              ? `SOLTAR ACÁ PARA SUMAR EN #${String(idx + 2).padStart(2, '0')}`
                               : `MOVER AL PUESTO #${String(idx + 2).padStart(2, '0')}`}
                           </span>
                         </div>

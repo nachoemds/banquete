@@ -56,8 +56,8 @@ export function calculateBanqueteScore(
       totalScore: 0,
       maxPossible: 10000,
       completionRatio: 0,
-      rankTitle: 'Predio Vacío (Armando Prueba de Sonido)',
-      rankDescription: 'Todavía no subieron los equipos al escenario. Elegí las primeras canciones para abrir los portones.',
+      rankTitle: 'Predio vacío',
+      rankDescription: 'Todavía no arrancó el show. Elegí los primeros temas para abrir los portones.',
       crowdSpirit: 'Las banderas esperan en la entrada',
       totalDurationFormatted: '0 min',
       breakdown: [],
@@ -189,24 +189,24 @@ export function calculateBanqueteScore(
   let crowdSpirit = 'Gente entrando por los portones con los primeros trapos';
 
   if (count < 36) {
-    rankTitle = `Armando la Lista (${count}/36 canciones)`;
-    rankDescription = `Tu setlist actual suma ${totalScore.toLocaleString('es-AR')} pts proyectados. Completá los ${36 - count} lugares restantes para alcanzar el puntaje final del Banquete.`;
+    rankTitle = `Armando la lista (${count}/36)`;
+    rankDescription = `Llevás ${totalScore.toLocaleString('es-AR')} pts. Te faltan ${36 - count} temas para completar el Banquete.`;
     crowdSpirit = `${Math.round(completionRatio * 100)}% del campo ocupado acercándose a las vallas`;
   } else if (totalScore >= 9000) {
     rankTitle = 'Leyenda del Autódromo y Huracán';
-    rankDescription = 'Un Banquete histórico e irrepetible. Apertura explosiva, viaje por todas las épocas, joyas para los viejos rengos y el cierre sagrado.';
+    rankDescription = 'Un Banquete histórico. Apertura explosiva, viaje por todas las épocas, joyas para los viejos rengos y el cierre sagrado.';
     crowdSpirit = 'Campo colmado, bengalas encendidas y pogo desde la valla hasta el fondo';
   } else if (totalScore >= 7800) {
     rankTitle = 'Caudillo de Los Mismos de Siempre';
-    rankDescription = 'Setlist demoledor de ruta y barro. La banda suena ajustada y la gente no deja de saltar en las 3 horas de show.';
+    rankDescription = 'Lista demoledora de ruta y barro. La banda suena ajustada y la gente no deja de saltar en todo el show.';
     crowdSpirit = 'Banderas flameando bien alto y ronda gigante en el medio del campo';
   } else if (totalScore >= 6200) {
     rankTitle = 'Peregrino de la Estrella';
-    rankDescription = 'Gran noche de rocanrol, aunque podés ajustar el orden de apertura/cierre o sumar algún disco olvidado para romper el récord.';
+    rankDescription = 'Gran noche de rocanrol. Podés ajustar la apertura, el cierre o sumar algún disco olvidado para subir el puntaje.';
     crowdSpirit = 'El pogo se arma en cada clásico frente a las torres de sonido';
   } else {
-    rankTitle = 'Banquete Experimental de Trinchera';
-    rankDescription = 'Una lista fuera de todos los manuales. Ideal para sorprender, aunque varios himnos quedaron afuera.';
+    rankTitle = 'Banquete de Trinchera';
+    rankDescription = 'Una lista fuera de libreto. Ideal para sorprender, aunque varios himnos quedaron afuera.';
     crowdSpirit = 'Los fanáticos debaten la lista mientras agitan los trapos';
   }
 

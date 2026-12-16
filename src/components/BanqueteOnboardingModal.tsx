@@ -172,7 +172,7 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
                 />
               )}
               <span className="px-2.5 py-1 text-xs font-mono font-bold bg-[#b91c1c] text-white rounded border border-[#f59e0b]/40">
-                GUÍA RÁPIDA · PASO {currentStep.number}/04
+                GUÍA · PASO {currentStep.number}/04
               </span>
               <span className="text-xs font-mono uppercase tracking-wider text-[#f59e0b]">
                 {currentStep.tag}
@@ -183,7 +183,7 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
               onClick={onClose}
               className="px-3 py-1 text-xs font-medium text-[#a89984] hover:text-white bg-[#241b17] hover:bg-[#312520] border border-[#3a2c24] rounded flex items-center gap-1.5 cursor-pointer transition-colors"
             >
-              <span>Saltar introducción</span>
+              <span>Saltar</span>
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -245,14 +245,14 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
                       <Music className="w-5 h-5" />
                     </div>
                     <h3 className="text-base font-rock tracking-wide text-[#f5efe2]">
-                      1. Armá las 36 Canciones
+                      1. Armá tus 36 temas
                     </h3>
                     <p className="mt-1.5 text-xs text-[#a89984] leading-relaxed">
-                      Elegí tema por tema entre los <strong className="text-[#f5efe2]">11 discos de estudio</strong> de La Renga. Podés ordenar la lista, escuchar el preview de cada tema o autocompletar los 36.
+                      Elegí tema por tema entre los <strong className="text-[#f5efe2]">11 discos de estudio</strong> de La Renga. Podés ordenarlos como quieras, escuchar un adelanto de cada uno o completar los 36 al azar.
                     </p>
                   </div>
                   <div className="mt-4 pt-3 border-t border-[#2a201b] text-[11px] font-mono text-[#f59e0b]">
-                    Actualmente tenés {setlistCount}/36 temas en lista
+                    Llevás {setlistCount}/36 temas en tu lista
                   </div>
                 </div>
 
@@ -262,14 +262,14 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
                       <Flame className="w-5 h-5" />
                     </div>
                     <h3 className="text-base font-rock tracking-wide text-[#f5efe2]">
-                      2. Convocá a la Hinchada en 3D
+                      2. Llená la playa
                     </h3>
                     <p className="mt-1.5 text-xs text-[#a89984] leading-relaxed">
-                      El escenario en la playa de Necochea reacciona a tu lista: cuantas más canciones sumás, <strong className="text-[#f5efe2]">más fanáticos y banderas de palo</strong> se acercan a la valla y al pogo.
+                      Cuantas más canciones sumás, <strong className="text-[#f5efe2]">más gente, banderas y agite</strong> van cayendo frente al escenario en Necochea.
                     </p>
                   </div>
                   <div className="mt-4 pt-3 border-t border-[#2a201b] text-[11px] font-mono text-[#c5b8a5]">
-                    Rotá la cámara con clic izquierdo y hacé zoom con la rueda
+                    Girás con clic izquierdo y hacés zoom con la ruedita
                   </div>
                 </div>
 
@@ -279,14 +279,14 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
                       <Sparkles className="w-5 h-5" />
                     </div>
                     <h3 className="text-base font-rock tracking-wide text-[#f5efe2]">
-                      3. Subí un Invitado y Compartí
+                      3. Subí un invitado y compartí
                     </h3>
                     <p className="mt-1.5 text-xs text-[#a89984] leading-relaxed">
-                      Al sumar temas desbloqueás a los <strong className="text-[#f5efe2]">5 invitados leyenda</strong> y efectos 3D, generás tu entrada del Banquete y compartís tu lista.
+                      A medida que armás tu lista destrabás <strong className="text-[#f5efe2]">5 invitados del rock nacional</strong> y efectos para el show. Después sacás tu entrada y compartís tu Banquete.
                     </p>
                   </div>
                   <div className="mt-4 pt-3 border-t border-[#2a201b] text-[11px] font-mono text-[#f59e0b]">
-                    Solo 1 invitado a la vez en escenario
+                    Podés subir un invitado a la vez
                   </div>
                 </div>
               </div>
@@ -299,26 +299,26 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
                   <div className="sketch-card rounded p-4 border border-[#3a2c24] bg-[#191310]">
                     <div className="flex items-center gap-2 text-xs font-mono text-[#f59e0b] mb-1">
                       <Disc className="w-4 h-4 text-[#ef4444]" />
-                      <span>REGLA #1 · APERTURA Y CIERRE RITUAL</span>
+                      <span>APERTURA Y CIERRE</span>
                     </div>
                     <h3 className="text-base font-semibold text-[#f5efe2]">
-                      Cómo abrir (#01) y cómo cerrar (#36)
+                      Cómo arrancar (#01) y cómo cerrar (#36)
                     </h3>
                     <p className="mt-1 text-xs text-[#a89984] leading-relaxed">
-                      Los temas marcados como <strong className="text-[#f59e0b]">Ideal Apertura</strong> (como <em>Panic Show</em>, <em>Tripa y corazón</em> o <em>A tu lado</em>) suman bonus si van en el puesto #01. Y como manda la historia, cerrar el puesto #36 con <strong className="text-[#ef4444]">&ldquo;Hablando de la libertad&rdquo;</strong> otorga el premio máximo de cierre.
+                      Arrancar bien arriba con temas como <em>Panic Show</em>, <em>Tripa y corazón</em> o <em>A tu lado</em> suma bonus en el puesto #01. Y como manda la historia, cerrar el #36 con <strong className="text-[#ef4444]">&ldquo;Hablando de la libertad&rdquo;</strong> te da el puntaje máximo de cierre.
                     </p>
                   </div>
 
                   <div className="sketch-card rounded p-4 border border-[#3a2c24] bg-[#191310]">
                     <div className="flex items-center gap-2 text-xs font-mono text-[#f59e0b] mb-1">
                       <Flame className="w-4 h-4 text-[#f59e0b]" />
-                      <span>REGLA #2 · CURVA DE ENERGÍA Y RESPIROS</span>
+                      <span>RITMO DEL SHOW</span>
                     </div>
                     <h3 className="text-base font-semibold text-[#f5efe2]">
-                      Alterná Pogo, Himnos, Baladas y Culto
+                      Mezclá pogo, himnos, baladas y joyas
                     </h3>
                     <p className="mt-1 text-xs text-[#a89984] leading-relaxed">
-                      Cada canción tiene su energía (<strong className="text-[#f5efe2]">Pogo, Himno, Rock, Balada o Culto</strong>). Si ponés 36 temas al palo sin ningún respiro, la banda y el público se agotan; intercalá baladas y joyas ocultas para disparar tu puntaje.
+                      Cada tema tiene su clima (<strong className="text-[#f5efe2]">Pogo, Himno, Rocanrol, Balada o Culto</strong>). Intercalar algún respiro entre tanto pogo y sumar lados B hace que tu lista sume mucho más.
                     </p>
                   </div>
                 </div>
@@ -326,10 +326,10 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
                 <div className="sketch-card rounded p-4 border border-[#4a382d] bg-[#1d1512] flex flex-wrap items-center justify-between gap-4">
                   <div className="space-y-1">
                     <div className="text-xs font-mono text-[#f59e0b]">
-                      ¿QUERÉS EMPEZAR A ARMARLA YA MISMO?
+                      ¿ARRANCAMOS?
                     </div>
                     <p className="text-xs text-[#d6c9b8]">
-                      Podés abrir el catálogo ilustrado con los 11 discos para elegir canción por canción, o autocompletar las 36 de un clic para ver el recital lleno.
+                      Abrí los 11 discos para elegir tema por tema, o completá los 36 al azar para ver la playa llena.
                     </p>
                   </div>
                   <div className="flex items-center gap-2.5 shrink-0">
@@ -338,7 +338,7 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
                       className="px-3.5 py-2 text-xs font-semibold sketch-card hover:bg-[#2c211c] text-[#f59e0b] border border-[#f59e0b]/40 rounded flex items-center gap-1.5 cursor-pointer"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
-                      <span>Autocompletar 36 Temas</span>
+                      <span>Completar 36 al azar</span>
                     </button>
                     <button
                       onClick={() => {
@@ -348,7 +348,7 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
                       className="px-4 py-2 text-xs font-semibold bg-[#b91c1c] hover:bg-[#dc2626] text-white rounded flex items-center gap-1.5 cursor-pointer"
                     >
                       <Music className="w-3.5 h-3.5" />
-                      <span>Ir al Armador de Canciones</span>
+                      <span>Elegir canciones</span>
                     </button>
                   </div>
                 </div>
@@ -361,21 +361,21 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
                 <div className="sketch-card rounded p-5 border border-[#3a2c24] bg-[#191310] flex flex-col justify-between">
                   <div>
                     <span className="px-2 py-0.5 text-[10px] font-mono uppercase bg-[#2b1f14] text-[#f59e0b] border border-[#f59e0b]/30 rounded">
-                      5 INVITADOS · SOLO 1 EN ESCENARIO
+                      5 INVITADOS
                     </span>
                     <h3 className="mt-2.5 text-xl font-rock tracking-wide text-[#f5efe2]">
-                      Camarín del Rock Nacional
+                      Invitados en el escenario
                     </h3>
                     <p className="mt-1.5 text-xs text-[#a89984] leading-relaxed">
-                      Sumando canciones a tu lista desbloqueás a{' '}
+                      Sumando temas destrabás a{' '}
                       <strong className="text-[#f5efe2]">
                         El Carpo (6), Pato Fontanet (12), El Pity (18), Mollo (26) y El Indio (36)
                       </strong>
-                      . Entrá al Camarín y elegí cuál sube al escenario con la banda.
+                      . Entrá al Camarín y elegí cuál sube a tocar con la banda.
                     </p>
                   </div>
                   <div className="mt-4 pt-3 border-t border-[#2a201b] flex items-center justify-between text-xs">
-                    <span className="text-[#c5b8a5] font-mono">Progreso directo por temas</span>
+                    <span className="text-[#c5b8a5] font-mono">Se destraban por cantidad de temas</span>
                     <button
                       onClick={() => {
                         onClose();
@@ -391,18 +391,18 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
                 <div className="sketch-card rounded p-5 border border-[#3a2c24] bg-[#191310] flex flex-col justify-between">
                   <div>
                     <span className="px-2 py-0.5 text-[10px] font-mono uppercase bg-[#2b1814] text-[#ef4444] border border-[#ef4444]/30 rounded">
-                      EFECTOS EN VIVO 3D
+                      EFECTOS DEL SHOW
                     </span>
                     <h3 className="mt-2.5 text-xl font-rock tracking-wide text-[#f5efe2]">
-                      Fuego, Luces y Chispas Doradas
+                      Fuego, luces y chispas
                     </h3>
                     <p className="mt-1.5 text-xs text-[#a89984] leading-relaxed">
-                      También se destraban automáticamente al llegar a{' '}
-                      <strong className="text-[#f5efe2]">10, 20 y 30 temas</strong> en tu lista. Podés prenderlos o apagarlos directo desde la barra de abajo mientras mirás la playa 3D.
+                      Se destraban al llegar a{' '}
+                      <strong className="text-[#f5efe2]">10, 20 y 30 temas</strong> en tu lista. Podés prenderlos o apagarlos desde la barra de abajo.
                     </p>
                   </div>
                   <div className="mt-4 pt-3 border-t border-[#2a201b] flex items-center justify-between text-xs">
-                    <span className="text-[#c5b8a5] font-mono">10 · 20 · 30 canciones</span>
+                    <span className="text-[#c5b8a5] font-mono">10 · 20 · 30 temas</span>
                     <button
                       onClick={() => {
                         onClose();
@@ -410,41 +410,41 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
                       }}
                       className="text-[#ef4444] hover:underline font-semibold cursor-pointer"
                     >
-                      Ver Efectos →
+                      Ver efectos →
                     </button>
                   </div>
                 </div>
               </div>
             )}
 
-            {/* STEP 4 CONTENT: CONTROLES DE LA PLAYA 3D Y COMPARTIR */}
+            {/* STEP 4 CONTENT: CONTROLES DE LA PLAYA Y COMPARTIR */}
             {stepIdx === 3 && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="sketch-card rounded p-4 border border-[#3a2c24] bg-[#191310]">
                   <div className="flex items-center gap-2 text-xs font-mono text-[#f59e0b] mb-2">
                     <Compass className="w-4 h-4 text-[#f59e0b]" />
-                    <span>BARRA INFERIOR DE LA PLAYA 3D</span>
+                    <span>RECORRER LA PLAYA</span>
                   </div>
                   <h3 className="text-base font-semibold text-[#f5efe2]">
-                    Cámaras, Agite y Modo Cine
+                    Cámaras, agite y pantalla limpia
                   </h3>
                   <ul className="mt-2 space-y-1.5 text-xs text-[#a89984]">
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#ef4444] shrink-0" />
                       <span>
-                        <strong className="text-[#f5efe2]">4 Cámaras rápidas:</strong> Playa &amp; Mar, Escenario, Olla del Pogo y Costa &amp; Olas.
+                        <strong className="text-[#f5efe2]">4 cámaras:</strong> Playa y mar, Escenario, Olla del pogo y Costa.
                       </span>
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#ef4444] shrink-0" />
                       <span>
-                        <strong className="text-[#f5efe2]">Botón ¡Agitar! y Escuchar:</strong> Acelera el pogo de la valla y reproducí los previews oficiales de tu lista.
+                        <strong className="text-[#f5efe2]">¡Agitar! y Escuchar:</strong> Prendé el pogo en la valla y dale play a tu lista.
                       </span>
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#ef4444] shrink-0" />
                       <span>
-                        <strong className="text-[#f5efe2]">Modo Cine (Tecla H):</strong> Oculta los controles de abajo para ver el escenario limpio.
+                        <strong className="text-[#f5efe2]">Ocultar controles (Tecla H):</strong> Limpia la pantalla para ver el show entero.
                       </span>
                     </li>
                   </ul>
@@ -453,28 +453,28 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
                 <div className="sketch-card rounded p-4 border border-[#3a2c24] bg-[#191310]">
                   <div className="flex items-center gap-2 text-xs font-mono text-[#f59e0b] mb-2">
                     <Ticket className="w-4 h-4 text-[#ef4444]" />
-                    <span>TU ENTRADA &amp; RANKING</span>
+                    <span>TU ENTRADA Y EL RANKING</span>
                   </div>
                   <h3 className="text-base font-semibold text-[#f5efe2]">
-                    Guardá y compartí tu Banquete
+                    Guardá y compartí tu lista
                   </h3>
                   <p className="mt-1.5 text-xs text-[#a89984] leading-relaxed">
-                    Cuando termines tu lista, emití tu <strong className="text-[#f5efe2]">Entrada del Banquete</strong> para aparecer en el Ranking Mundial o tocá <strong className="text-[#f59e0b]">Compartir</strong> arriba a la derecha para enviarle el link a tus amigos.
+                    Cuando termines, sacá tu <strong className="text-[#f5efe2]">Entrada del Banquete</strong> para sumarte al Ranking o tocá <strong className="text-[#f59e0b]">Compartir</strong> arriba a la derecha para mandar el link o bajar el flyer.
                   </p>
                 </div>
               </div>
             )}
 
-            {/* Persistent Player Profile Input (Saved in Browser Cache) */}
+            {/* Persistent Player Profile Input */}
             <div className="mt-5 p-4 rounded border-2 border-[#f59e0b]/50 bg-[#1b130f] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
               <div className="flex items-start gap-2.5">
                 <User className="w-5 h-5 text-[#f59e0b] shrink-0 mt-0.5" />
                 <div>
                   <h4 className="text-sm font-bold text-[#f5efe2]">
-                    Tu Nombre o Apodo Renguero (Guardado en tu navegador)
+                    Tu nombre y el de tu Banquete
                   </h4>
                   <p className="text-xs text-[#a89984]">
-                    Ya queda listo para cuando guardes o compartas tu lista en el Ranking Mundial.
+                    Va a aparecer en tu entrada, en el flyer y en el Ranking.
                   </p>
                 </div>
               </div>
@@ -529,7 +529,7 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
                   onClick={() => setStepIdx((prev) => Math.min(STEPS.length - 1, prev + 1))}
                   className="px-4 py-2 text-xs font-semibold bg-[#2e231d] hover:bg-[#3d2f27] text-[#f5efe2] border border-[#544034] rounded flex items-center gap-1 cursor-pointer"
                 >
-                  <span>Siguiente paso</span>
+                  <span>Siguiente</span>
                   <ChevronRight className="w-4 h-4" />
                 </button>
               ) : null}
@@ -546,14 +546,14 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
                 className="px-4 py-2 text-xs font-semibold bg-[#b91c1c] hover:bg-[#dc2626] text-white rounded border border-[#f59e0b]/40 flex items-center gap-1.5 cursor-pointer"
               >
                 <Play className="w-3.5 h-3.5" />
-                <span>Guardar Apodo y Armar mi Setlist</span>
+                <span>Armar mi lista</span>
               </button>
 
               <button
                 onClick={() => commitProfileAndRun(onClose)}
                 className="px-3.5 py-2 text-xs font-medium sketch-card hover:bg-[#2a201b] text-[#f5efe2] rounded cursor-pointer"
               >
-                Entrar a la Playa 3D
+                Ir a la playa
               </button>
             </div>
           </div>
@@ -719,7 +719,7 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
                     onClick={handleConfirmInitialName}
                     className="px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-bold uppercase tracking-wider bg-[#b91c1c] hover:bg-[#dc2626] text-[#f5efe2] border-2 border-[#f59e0b]/70 rounded flex items-center gap-2 cursor-pointer transition-all shadow-[0_8px_24px_rgba(0,0,0,0.85)] hover:scale-[1.02]"
                   >
-                    <span>Confirmar Nombre y Entrar</span>
+                    <span>Entrar</span>
                     <ChevronRight className="w-4 h-4" />
                   </button>
 

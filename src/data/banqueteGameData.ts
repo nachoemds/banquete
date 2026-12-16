@@ -338,7 +338,7 @@ export const STAGE_UNLOCKABLES: StageUnlockable[] = [
     subtitle: 'El Carpo, Pato Fontanet, El Pity, Ricardo Mollo o El Indio',
     requirementText: 'Se desbloquean sumando temas (6, 12, 18, 26 y 36)',
     effectDescription:
-      'Sube al flanco derecho del escenario 3D al invitado que elijas en el Camarín.',
+      'Sube al costado derecho del escenario al invitado que elijas en el Camarín.',
   },
   {
     id: 'golden_pyro',
@@ -633,7 +633,7 @@ export const HISTORICAL_CHALLENGES: HistoricalChallenge[] = [
     attendance: '50.000 fanáticos',
     difficulty: 'Culto',
     summary:
-      'El show que inspira nuestro escenario 3D: las olas a la izquierda, las 4 motos chopper estacionadas bajo las pantallas y el estreno de Totalmente Poseídos.',
+      'El show que inspira este escenario en la playa: las olas a la izquierda, las motos chopper arriba y el estreno de Totalmente Poseídos.',
     generalClues: [
       'Abrieron con el tema homónimo de la película documental estrenada en 2024.',
       'Combinaron la frescura de Alejado de la Red (2022) con himnos de todas las décadas.',

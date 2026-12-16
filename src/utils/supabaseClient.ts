@@ -194,7 +194,7 @@ export async function fetchCommunityBanquetes(
         closerTitle: r.closer_title || 'Sin Cierre',
         albumsCount: Number(r.albums_count) || 1,
         badgesCount: Number(r.badges_count) || 0,
-        dateLabel: r.date_label || 'Comunidad Online',
+        dateLabel: r.date_label || 'Comunidad',
         isPlayer: false,
         songIds: Array.isArray(r.song_ids) ? r.song_ids : [],
       }));
@@ -248,7 +248,7 @@ export async function publishCommunityBanquete(input: {
     closerTitle: input.closerTitle,
     albumsCount: input.albumsCount,
     badgesCount: input.badgesCount,
-    dateLabel: 'Recién publicado',
+    dateLabel: 'Hoy',
     isPlayer: true,
     songIds: cleanSongIds,
   };

@@ -98,8 +98,8 @@ export async function resolveLaRengaAudioStream(
           collectionName: bestMatch.collectionName || song.album,
           trackViewUrl: bestMatch.trackViewUrl || null,
           sourceLabel: isExact
-            ? `Audio Oficial: ${matchedName}`
-            : `Audio en Vivo: ${matchedName}`,
+            ? matchedName
+            : `En vivo: ${matchedName}`,
         };
         streamCache.set(song.id, resolved);
         return resolved;
@@ -142,7 +142,7 @@ export async function resolveLaRengaAudioStream(
           trackName: pick.trackName || song.title,
           collectionName: pick.collectionName || song.album,
           trackViewUrl: pick.trackViewUrl || null,
-          sourceLabel: `Audio La Renga: ${pick.trackName}`,
+          sourceLabel: pick.trackName || song.title,
         };
         streamCache.set(song.id, resolved);
         return resolved;
@@ -157,7 +157,7 @@ export async function resolveLaRengaAudioStream(
     trackName: song.title,
     collectionName: song.album,
     trackViewUrl: null,
-    sourceLabel: 'Preview no disponible en iTunes',
+    sourceLabel: 'Adelanto no disponible',
   };
   return emptyResult;
 }

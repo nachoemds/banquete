@@ -241,7 +241,7 @@ export const BanqueteInAppPlayer: React.FC<BanqueteInAppPlayerProps> = ({
                 }`}
               />
               <span className="text-[10px] sm:text-[11px] font-mono tabular-nums text-[#f59e0b] truncate">
-                {isPlaying ? 'SONANDO EN VIVO' : 'REPRODUCTOR'} · #
+                {isPlaying ? 'SONANDO' : 'REPRODUCTOR'} · #
                 {String(displaySlotNumber).padStart(2, '0')}/{setlist.length}
               </span>
             </div>
@@ -250,10 +250,10 @@ export const BanqueteInAppPlayer: React.FC<BanqueteInAppPlayerProps> = ({
               <button
                 type="button"
                 onClick={onOpenModal}
-                title="Abrir reproductor completo y cola de 36 temas"
+                title="Abrir reproductor completo"
                 className="px-2 py-0.5 text-[10px] font-semibold bg-[#271d18] hover:bg-[#3a2b24] text-[#f5efe2] border border-[#4a382d] rounded cursor-pointer"
               >
-                Ver Lista ({setlist.length})
+                Ver lista ({setlist.length})
               </button>
               <button
                 type="button"
@@ -345,7 +345,7 @@ export const BanqueteInAppPlayer: React.FC<BanqueteInAppPlayerProps> = ({
                   <div className="flex items-center justify-between text-[10px] font-mono tabular-nums text-[#9c8c79]">
                     <span>{formatSec(currentTime)}</span>
                     <span className="truncate max-w-[175px] text-[#c5b8a5]">
-                      {resolvedStream?.sourceLabel || 'Audio Oficial (iTunes)'}
+                      {resolvedStream?.sourceLabel || 'Adelanto de estudio'}
                     </span>
                     <span>{formatSec(duration)}</span>
                   </div>
@@ -357,7 +357,7 @@ export const BanqueteInAppPlayer: React.FC<BanqueteInAppPlayerProps> = ({
                     <button
                       type="button"
                       onClick={handlePrevTrack}
-                      title="Canción anterior"
+                      title="Tema anterior"
                       className="p-1.5 text-[#c5b8a5] hover:text-white bg-[#1b1411] hover:bg-[#2a1f1a] border border-[#3a2c24] rounded cursor-pointer"
                     >
                       <SkipBack className="w-3.5 h-3.5" />
@@ -366,7 +366,7 @@ export const BanqueteInAppPlayer: React.FC<BanqueteInAppPlayerProps> = ({
                     <button
                       type="button"
                       onClick={() => handleNextTrack(true)}
-                      title="Siguiente canción"
+                      title="Siguiente tema"
                       className="p-1.5 text-[#c5b8a5] hover:text-white bg-[#1b1411] hover:bg-[#2a1f1a] border border-[#3a2c24] rounded cursor-pointer"
                     >
                       <SkipForward className="w-3.5 h-3.5" />
@@ -375,7 +375,7 @@ export const BanqueteInAppPlayer: React.FC<BanqueteInAppPlayerProps> = ({
                     <button
                       type="button"
                       onClick={() => setAutoAdvance((prev) => !prev)}
-                      title="Avanzar automáticamente del tema #01 al #36"
+                      title="Pasar al siguiente tema automáticamente"
                       className={`px-2 py-1 text-[10px] font-mono rounded border flex items-center gap-1 cursor-pointer ${
                         autoAdvance
                           ? 'bg-[#291811] text-[#f59e0b] border-[#f59e0b]/60'
@@ -383,7 +383,7 @@ export const BanqueteInAppPlayer: React.FC<BanqueteInAppPlayerProps> = ({
                       }`}
                     >
                       <Repeat className="w-3 h-3" />
-                      <span>Auto 1→36</span>
+                      <span>Seguido</span>
                     </button>
                   </div>
 
@@ -428,17 +428,17 @@ export const BanqueteInAppPlayer: React.FC<BanqueteInAppPlayerProps> = ({
           className="fixed inset-0 z-30 bg-black/80 flex items-center justify-center p-2 sm:p-4 select-none"
           role="dialog"
           aria-modal="true"
-          aria-label="Reproductor In-App del Banquete"
+          aria-label="Reproductor del Banquete"
         >
           <div className="sketch-panel rounded w-full max-w-5xl max-h-[92dvh] flex flex-col overflow-hidden">
             {/* Modal Header */}
             <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 px-4 sm:px-6 py-3 sm:py-4 border-b border-[#3a2c24] bg-[#191310]">
               <div>
                 <h2 className="text-lg sm:text-2xl font-rock text-[#f5efe2]">
-                  Reproductor del Banquete en Vivo ({setlist.length}/36 Temas)
+                  Escuchar mi Banquete ({setlist.length}/36)
                 </h2>
                 <p className="text-[11px] sm:text-xs text-[#a89984]">
-                  Escuchá los previews oficiales de tu lista de corrido: al cerrar esta ventana la música sigue sonando en la playa 3D.
+                  Escuchá los adelantos de tu lista de corrido. Si cerrás esta ventana, la música sigue sonando.
                 </p>
               </div>
 
@@ -448,7 +448,7 @@ export const BanqueteInAppPlayer: React.FC<BanqueteInAppPlayerProps> = ({
                   onClick={onCloseModal}
                   className="px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-semibold bg-[#271d18] hover:bg-[#3a2b24] text-[#f5efe2] border border-[#4a382d] rounded flex items-center gap-1.5 cursor-pointer"
                 >
-                  <span>Seguir en el Escenario 3D</span>
+                  <span>Volver a la playa</span>
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -456,7 +456,7 @@ export const BanqueteInAppPlayer: React.FC<BanqueteInAppPlayerProps> = ({
 
             {/* Modal Main 2-Column Body */}
             <div className="p-3 sm:p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 min-h-0">
-              {/* Left Column (7 cols): Active Deck (Audio Oficial iTunes / Apple Music) */}
+              {/* Left Column (7 cols): Active Deck */}
               <div className="md:col-span-7 flex flex-col gap-4">
                 {currentSong ? (
                   <div className="sketch-card rounded p-5 space-y-5">
@@ -472,7 +472,7 @@ export const BanqueteInAppPlayer: React.FC<BanqueteInAppPlayerProps> = ({
                         {isPlaying && (
                           <div className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 bg-[#b91c1c] text-white text-[10px] font-mono font-bold rounded flex items-center gap-1">
                             <Disc className="w-3 h-3 animate-spin" />
-                            <span>ON AIR</span>
+                            <span>EN VIVO</span>
                           </div>
                         )}
                       </div>
@@ -480,11 +480,9 @@ export const BanqueteInAppPlayer: React.FC<BanqueteInAppPlayerProps> = ({
                       <div className="flex-1 min-w-0 text-center sm:text-left space-y-1.5">
                         <div className="inline-flex items-center gap-2 px-2 py-0.5 rounded bg-[#271912] border border-[#4d3426] text-[11px] text-[#f59e0b] font-mono tabular-nums">
                           <span>
-                            PUESTO #{String(displaySlotNumber).padStart(2, '0')} DE{' '}
+                            TEMA #{String(displaySlotNumber).padStart(2, '0')} DE{' '}
                             {setlist.length}
                           </span>
-                          <span>·</span>
-                          <span>{currentSong.tempoBpm} BPM</span>
                         </div>
 
                         <h3 className="text-2xl sm:text-3xl font-rock text-[#f5efe2] truncate">
@@ -492,21 +490,15 @@ export const BanqueteInAppPlayer: React.FC<BanqueteInAppPlayerProps> = ({
                         </h3>
 
                         <p className="text-xs text-[#c5b8a5]">
-                          Disco:{' '}
                           <strong className="text-[#f5efe2]">
                             {currentSong.album}
                           </strong>{' '}
-                          ({currentSong.year}) · Duración original:{' '}
-                          {currentSong.duration}
+                          ({currentSong.year}) · {currentSong.duration}
                         </p>
 
                         <div className="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-2 text-[11px] font-mono text-[#a89984]">
                           <span className="px-2 py-0.5 rounded bg-[#1b1410] border border-[#33261f] text-[#fbbf24]">
-                            {resolvedStream?.sourceLabel ||
-                              'Cargando preview oficial...'}
-                          </span>
-                          <span className="text-[#4ade80]">
-                            ● Torres de sonido 3D activas
+                            {resolvedStream?.sourceLabel || 'Cargando audio...'}
                           </span>
                         </div>
                       </div>
@@ -539,7 +531,7 @@ export const BanqueteInAppPlayer: React.FC<BanqueteInAppPlayerProps> = ({
                         />
                         <div className="flex justify-between text-xs font-mono tabular-nums text-[#9c8c79]">
                           <span>{formatSec(currentTime)}</span>
-                          <span>Preview Oficial Apple Music / iTunes</span>
+                          <span>Adelanto (30s)</span>
                           <span>{formatSec(duration)}</span>
                         </div>
                       </div>
@@ -575,7 +567,7 @@ export const BanqueteInAppPlayer: React.FC<BanqueteInAppPlayerProps> = ({
                             ) : (
                               <>
                                 <Play className="w-4 h-4 fill-current" />
-                                <span>Reproducir Ahora</span>
+                                <span>Escuchar</span>
                               </>
                             )}
                           </button>
@@ -602,8 +594,8 @@ export const BanqueteInAppPlayer: React.FC<BanqueteInAppPlayerProps> = ({
                           <Repeat className="w-3.5 h-3.5" />
                           <span>
                             {autoAdvance
-                              ? 'Auto-Avance 1→36: ACTIVO'
-                              : 'Auto-Avance: APAGADO'}
+                              ? 'De corrido: Sí'
+                              : 'De corrido: No'}
                           </span>
                         </button>
                       </div>
@@ -612,7 +604,7 @@ export const BanqueteInAppPlayer: React.FC<BanqueteInAppPlayerProps> = ({
                     {/* External Links (Spotify & YouTube External Search) */}
                     <div className="pt-2 border-t border-[#2c221d] flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs text-[#9c8c79]">
-                        ¿Querés escuchar la versión completa fuera de la app?
+                        Escuchar el tema completo en:
                       </span>
                       <div className="flex flex-wrap items-center gap-2">
                         <a
@@ -624,7 +616,7 @@ export const BanqueteInAppPlayer: React.FC<BanqueteInAppPlayerProps> = ({
                           className="px-3 py-1.5 text-xs font-semibold bg-[#1db954] hover:bg-[#1ed760] text-black rounded flex items-center gap-1.5 whitespace-nowrap shrink-0"
                         >
                           <Music className="w-3.5 h-3.5" />
-                          <span>Abrir en Spotify</span>
+                          <span>Spotify</span>
                           <ExternalLink className="w-3 h-3" />
                         </a>
 
@@ -637,7 +629,7 @@ export const BanqueteInAppPlayer: React.FC<BanqueteInAppPlayerProps> = ({
                           className="px-3 py-1.5 text-xs font-semibold bg-[#dc2626] hover:bg-[#ef4444] text-white rounded flex items-center gap-1.5 whitespace-nowrap shrink-0"
                         >
                           <Play className="w-3.5 h-3.5" />
-                          <span>Ver en YouTube</span>
+                          <span>YouTube</span>
                           <ExternalLink className="w-3 h-3" />
                         </a>
                       </div>
@@ -649,10 +641,10 @@ export const BanqueteInAppPlayer: React.FC<BanqueteInAppPlayerProps> = ({
                 <div className="sketch-card rounded p-4 flex items-center justify-between gap-4">
                   <div>
                     <h4 className="text-sm font-semibold text-[#f5efe2]">
-                      Exportar Lista Completa ({setlist.length} canciones)
+                      Copiar lista escrita ({setlist.length} temas)
                     </h4>
                     <p className="text-xs text-[#9c8c79]">
-                      Copiá el listado numerado del #01 al #36 para pegarlo o compartirlo.
+                      Copiá todos los temas en orden para mandarlos por chat.
                     </p>
                   </div>
                   <button
@@ -668,7 +660,7 @@ export const BanqueteInAppPlayer: React.FC<BanqueteInAppPlayerProps> = ({
                     ) : (
                       <>
                         <Copy className="w-3.5 h-3.5" />
-                        <span>Copiar Setlist</span>
+                        <span>Copiar lista</span>
                       </>
                     )}
                   </button>
@@ -678,9 +670,9 @@ export const BanqueteInAppPlayer: React.FC<BanqueteInAppPlayerProps> = ({
               {/* Right Column (5 cols): Interactive Setlist Queue (#01 -> #36) */}
               <div className="md:col-span-5 bg-[#0d0a09] border border-[#2e231e] rounded flex flex-col max-h-[480px] overflow-hidden">
                 <div className="px-4 py-3 border-b border-[#241b17] flex items-center justify-between text-xs font-semibold text-[#d6c9b8]">
-                  <span>COLA DE REPRODUCCIÓN (1 → {setlist.length})</span>
+                  <span>TU LISTA (1 → {setlist.length})</span>
                   <span className="font-mono text-[#f59e0b]">
-                    Tocá un tema para darle Play
+                    Tocá un tema para escuchar
                   </span>
                 </div>
                 <div className="flex-1 overflow-y-auto divide-y divide-[#1e1714]">

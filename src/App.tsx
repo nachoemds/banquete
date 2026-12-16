@@ -531,7 +531,7 @@ export default function App() {
       id: `tk-banquete-${Date.now()}`,
       serialNumber: `BNQ-${String(Math.floor(1000 + Math.random() * 9000))}`,
       title: banqueteName,
-      subtitle: `Curado por ${authorName} · ${setlist.length}/36 Canciones`,
+      subtitle: `De ${authorName} · ${setlist.length}/36 temas`,
       venue: 'Playa de Necochea · Escenario Principal',
       dateIssued: 'Temporada 2026',
       score: scoreResult.totalScore,
@@ -871,7 +871,7 @@ export default function App() {
             <div className="pointer-events-auto w-full sketch-panel p-3 sm:p-3.5 rounded border-2 border-[#f59e0b] space-y-2 mt-1">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-mono font-bold text-[#f59e0b]">
-                  🔥 LISTA COMPARTIDA POR UN AMIGO
+                  LISTA DE UN AMIGO
                 </span>
                 <button
                   type="button"
@@ -882,7 +882,7 @@ export default function App() {
                 </button>
               </div>
               <p className="text-xs text-[#f5efe2]">
-                <strong className="text-[#fbbf24]">{sharedFriendBanquete.author}</strong> compartió su Banquete{' '}
+                <strong className="text-[#fbbf24]">{sharedFriendBanquete.author}</strong> te mandó su Banquete{' '}
                 <strong>&ldquo;{sharedFriendBanquete.title}&rdquo;</strong> ({sharedFriendBanquete.score.toLocaleString('es-AR')} pts ·{' '}
                 {sharedFriendBanquete.songIds.length} temas).
               </p>
@@ -895,7 +895,7 @@ export default function App() {
                   }}
                   className="px-3 py-1.5 text-xs font-bold bg-[#b91c1c] hover:bg-[#dc2626] text-white rounded cursor-pointer"
                 >
-                  Cargar y Escuchar su Lista
+                  Cargar su lista
                 </button>
               </div>
             </div>
@@ -945,7 +945,7 @@ export default function App() {
                   onClick={() => setActiveModal('builder')}
                   className="text-[11px] sm:text-xs font-mono tabular-nums text-[#f5efe2] hover:text-[#f59e0b] shrink-0 cursor-pointer"
                 >
-                  SETLIST: <strong className="text-[#ef4444]">{setlist.length}</strong>/36
+                  LISTA: <strong className="text-[#ef4444]">{setlist.length}</strong>/36
                 </button>
                 <div className="flex-1 h-2 sm:h-2.5 bg-[#241b17] rounded overflow-hidden border border-[#382b24]">
                   <div
@@ -1116,10 +1116,10 @@ export default function App() {
                   <Trophy className="w-5 h-5 text-[#f59e0b]" />
                   <div>
                     <h2 className="text-2xl font-rock text-[#f5efe2]">
-                      Puntuación del Banquete & Reglas de Jurado
+                      Puntaje de tu Banquete
                     </h2>
                     <p className="text-xs text-[#a89984]">
-                      Así se calcula el puntaje de tu lista de 36 canciones.
+                      Cómo se evalúa tu lista de 36 temas.
                     </p>
                   </div>
                 </div>
@@ -1135,7 +1135,7 @@ export default function App() {
                 <div className="sketch-card rounded p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                   <div>
                     <div className="text-xs text-[#d97706] font-mono tabular-nums">
-                      RANGO ALCANZADO ({setlist.length}/36 CANCIONES)
+                      TU LISTA ({setlist.length}/36 TEMAS)
                     </div>
                     <h3 className="text-2xl font-rock text-[#f5efe2] mt-1">
                       {scoreResult.rankTitle}
@@ -1145,7 +1145,7 @@ export default function App() {
                     </p>
                     {scoreResult.badges.length > 0 && (
                       <div className="mt-3 text-xs text-[#f59e0b] flex flex-wrap items-center gap-2">
-                        <span>Menciones obtenidas:</span>
+                        <span>Menciones:</span>
                         {scoreResult.badges.map((b, i) => (
                           <React.Fragment key={b}>
                             {i > 0 && <span aria-hidden="true">·</span>}
@@ -1165,15 +1165,15 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Escalera de Invitados Desbloqueables según Temas */}
+                {/* Invitados desbloqueables según temas */}
                 <div className="sketch-card rounded p-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h4 className="text-base font-rock text-[#f5efe2]">
-                        Escalera de Invitados en el Escenario 3D
+                        Invitados al escenario
                       </h4>
                       <p className="text-xs text-[#a89984]">
-                        Sumando canciones destrabás a los 5 invitados (activo ahora: {activeGuestTier.name}).
+                        Sumando temas destrabás a los 5 invitados (ahora en escena: {activeGuestTier.name}).
                       </p>
                     </div>
                     <button
@@ -1269,14 +1269,14 @@ export default function App() {
                     <div className="flex items-center gap-2">
                       <Sliders className="w-4 h-4 text-[#d97706]" />
                       <h4 className="text-sm font-semibold text-[#f5efe2]">
-                        Laboratorio de Puntaje: Ajustá el peso de cada criterio
+                        Ajustá qué pesa más en el puntaje
                       </h4>
                     </div>
                     <button
                       onClick={() => setWeights(DEFAULT_WEIGHTS)}
                       className="text-xs text-[#a89984] hover:text-white underline cursor-pointer"
                     >
-                      Restaurar valores por defecto
+                      Valores originales
                     </button>
                   </div>
 
@@ -1286,7 +1286,7 @@ export default function App() {
                         { key: 'openerWeight', label: 'Apertura (#01)' },
                         { key: 'closerWeight', label: 'Cierre (#36)' },
                         { key: 'eraBalanceWeight', label: '11 Discos' },
-                        { key: 'dynamicsWeight', label: 'Curva Pogo/Aire' },
+                        { key: 'dynamicsWeight', label: 'Pogo y aire' },
                         { key: 'cultMixWeight', label: 'Culto + Himnos' },
                       ] as { key: keyof ScoringWeights; label: string }[]
                     ).map((ctrl) => (
@@ -1327,10 +1327,10 @@ export default function App() {
               <div className="flex items-center justify-between px-6 py-4 border-b border-[#3a2c24] bg-[#191310]">
                 <div>
                   <h2 className="text-2xl font-rock text-[#f5efe2]">
-                    Cargar un Banquete de 36 Canciones
+                    Listas completas de 36 temas
                   </h2>
                   <p className="text-xs text-[#a89984]">
-                    Probá una lista completa de 36 temas para ver el campo 3D lleno de gente, banderas y bengalas.
+                    Cargá un recital armado para ver la playa llena de gente y banderas.
                   </p>
                 </div>
                 <button
@@ -1356,7 +1356,7 @@ export default function App() {
                       className="px-4 py-2 text-xs font-semibold bg-[#b91c1c] hover:bg-[#dc2626] text-white rounded flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
-                      <span>Cargar 36 Temas al Campo</span>
+                      <span>Cargar en la playa</span>
                     </button>
                   </div>
                 ))}

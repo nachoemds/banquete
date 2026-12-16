@@ -9,33 +9,33 @@ export const SITE_COPY = {
   // 1. BARRA SUPERIOR (HEADER)
   header: {
     brandTitle: 'LA RENGA · EL BANQUETE',
-    navBuilder: 'Armar Setlist',
+    navBuilder: 'Armar lista',
     navCamarin: 'Camarín',
-    navRanking: 'Ranking & Entrada',
+    navRanking: 'Ranking y Entrada',
     navListen: 'Escuchar',
     ctaMainButton: 'Compartir',
   },
 
-  // 2. CARTEL ARRIBA A LA IZQUIERDA (SOBRE EL ESCENARIO 3D)
+  // 2. CARTEL ARRIBA A LA IZQUIERDA (SOBRE EL ESCENARIO)
   stageBadge: {
     locationLabel: 'PLAYA NECOCHEA',
     songsCounterUnit: 'TEMAS',
     howToPlayButton: 'Guía',
   },
 
-  // 3. CONTROLES DE ABAJO (DOCK INFERIOR · SOLO ESCENARIO 3D)
+  // 3. CONTROLES DE ABAJO
   bottomDock: {
-    showControlsLabel: 'Mostrar Controles de la Playa',
-    hideControlsLabel: 'Modo Cine (Ocultar)',
-    setlistProgressPrefix: 'SETLIST:',
+    showControlsLabel: 'Mostrar controles',
+    hideControlsLabel: 'Ocultar controles',
+    setlistProgressPrefix: 'LISTA:',
     autoFillButton: 'Completar 36',
     agitarButtonIdle: '¡Agitar!',
     agitarButtonActive: '¡Agitando!',
     cameras: {
-      general: 'Playa & Mar',
+      general: 'Playa y mar',
       stage: 'Escenario',
-      pogo: 'Olla del Pogo',
-      entrance: 'Costa & Olas',
+      pogo: 'Olla del pogo',
+      entrance: 'Costa',
     },
     effects: {
       stageFire: 'Fuego',
@@ -45,62 +45,61 @@ export const SITE_COPY = {
     },
   },
 
-  // 4. ARMADOR VISUAL DE SETLIST (BATEA DE DISCOS)
+  // 4. ARMADOR DE LISTA (DISCOS)
   builderModal: {
-    mainTitle: 'Batea de Discos & Armador del Banquete',
+    mainTitle: 'Discos y armado de lista',
     mainSubtitle:
-      'Arrastrá canciones para cambiar el orden o soltalas encima de un puesto para reemplazarlo. También podés tocar un puesto de tu lista para reemplazarlo.',
-    historicShowsButton: 'Shows Históricos',
+      'Elegí temas de los 11 discos, arrastralos para ordenar o tocá un puesto de tu lista para cambiarlo.',
+    historicShowsButton: 'Listas armadas',
     clearButton: 'Vaciar',
     doneButton: 'Listo',
-    backToCoversButton: '← Volver a las Portadas',
-    largeCoversButton: 'Portadas Grandes (11 Discos)',
-    viewAllSongsButton: 'Ver Todos los Temas',
-    searchPlaceholder: 'Buscar canción en todos los discos...',
-    bateaHeading: 'Seleccioná un Disco para Meterte en su Lista de Temas',
-    bateaSubheading:
-      'Cada portada te abre todos los temas de ese álbum en orden original.',
-    rightColumnTitle: 'Tu Lista en Orden',
+    backToCoversButton: '← Volver a los discos',
+    largeCoversButton: 'Discos (11)',
+    viewAllSongsButton: 'Todos los temas',
+    searchPlaceholder: 'Buscar tema o disco...',
+    bateaHeading: 'Elegí un disco',
+    bateaSubheading: 'Tocá cualquier tapa para ver sus temas.',
+    rightColumnTitle: 'Tu lista en orden',
     rightColumnHint:
-      'Arrastrá entre medio para agregar, o encima de un tema para reemplazarlo',
-    emptySetlistTitle: 'Tu lista del Banquete está esperando el primer tema',
+      'Arrastrá entre dos temas para intercalar, o encima para cambiarlo',
+    emptySetlistTitle: 'Tu lista todavía está vacía',
     emptySetlistSubtitle:
-      'Entrá a cualquiera de las portadas grandes a la izquierda y hacé clic o arrastrá canciones hacia acá.',
-    autoFill36Button: 'Armar 36 Canciones Automáticamente',
+      'Elegí un disco a la izquierda y sumá los primeros temas.',
+    autoFill36Button: 'Completar 36 temas al azar',
   },
 
-  // 5. ONBOARDING / GUÍA RÁPIDA (4 PASOS SIMPLIFICADOS)
+  // 5. GUÍA RÁPIDA (4 PASOS)
   onboarding: {
-    badgePrefix: 'GUÍA RÁPIDA · PASO',
-    skipButton: 'Saltar guía',
+    badgePrefix: 'GUÍA · PASO',
+    skipButton: 'Saltar',
     steps: [
       {
         number: '01',
-        tag: 'EL CONCEPTO',
+        tag: 'LA IDEA',
         title: '¡Bienvenidos al Banquete!',
         subtitle:
-          'Armá la lista de 36 canciones de La Renga en la playa 3D de Necochea, llená el campo de fanáticos y compartí tu Banquete con amigos.',
+          'Armá tu lista de 36 temas de La Renga en la playa de Necochea, llená el campo de banderas y compartila con tus amigos.',
       },
       {
         number: '02',
-        tag: 'ARMAR LA LISTA',
-        title: '¿Cómo sumar más puntos en tu Setlist?',
+        tag: 'TU LISTA',
+        title: 'Cómo sumar más puntos',
         subtitle:
-          'Elegí tema por tema entre los 11 discos. La apertura, el cierre con "Hablando de la libertad" y equilibrar pogo con baladas disparan tu puntaje.',
+          'Elegí tema por tema entre los 11 discos. La apertura, cerrar con "Hablando de la libertad" y mezclar pogo con respiros suman más.',
       },
       {
         number: '03',
-        tag: 'CAMARÍN & INVITADOS',
-        title: 'Destrabá los 5 Invitados y Efectos 3D',
+        tag: 'CAMARÍN',
+        title: 'Invitados y efectos en el escenario',
         subtitle:
-          'A medida que agregás canciones a tu lista (6, 12, 18, 26 y 36 temas), desbloqueás a El Carpo, Pato Fontanet, El Pity, Mollo y El Indio. ¡Solo 1 sube al escenario a la vez!',
+          'Sumando temas (6, 12, 18, 26 y 36) destrabás a El Carpo, Pato Fontanet, El Pity, Mollo y El Indio para subirlos al escenario.',
       },
       {
         number: '04',
-        tag: 'PLAYA 3D & RANKING',
-        title: 'Cámaras, Entrada Propia y Ranking',
+        tag: 'PLAYA Y RANKING',
+        title: 'Cámaras, entrada y Ranking',
         subtitle:
-          'Recorré el recital con las 4 cámaras, agitá la valla, generá tu Entrada del Banquete y compartí el link de tu lista en el Ranking.',
+          'Recorré el recital con las 4 cámaras, agitá la valla, sacá tu entrada y subí tu lista al Ranking.',
       },
     ],
   },
