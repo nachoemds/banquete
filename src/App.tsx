@@ -772,8 +772,8 @@ export default function App() {
                 <span className="shrink-0">
                   {setlist.length}/36 {SITE_COPY.stageBadge.songsCounterUnit}
                 </span>
-                <span aria-hidden="true" className="hidden xs:inline">·</span>
-                <span className="hidden xs:inline shrink-0">{scoreResult.totalDurationFormatted}</span>
+                <span aria-hidden="true" className="hidden sm:inline">·</span>
+                <span className="hidden sm:inline shrink-0">{scoreResult.totalDurationFormatted}</span>
               </div>
               <p className="mt-0.5 text-xs sm:text-base font-rock tracking-wide text-[#f5efe2] truncate">
                 {scoreResult.rankTitle}
@@ -909,7 +909,7 @@ export default function App() {
           className="fixed z-20 transition-transform duration-200"
           style={{
             left: '50%',
-            bottom: '8px',
+            bottom: 'max(8px, env(safe-area-inset-bottom))',
             width: 'min(820px, 96vw)',
             transform: dockCollapsed
               ? 'translate(-50%, calc(100% - 30px))'
@@ -972,8 +972,8 @@ export default function App() {
                     className="px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold sketch-card hover:bg-[#2c211c] text-[#f5efe2] rounded flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
                   >
                     <Shuffle className="w-3.5 h-3.5 text-[#d97706]" />
-                    <span className="hidden xs:inline">{SITE_COPY.bottomDock.autoFillButton}</span>
-                    <span className="xs:hidden">+36</span>
+                    <span className="hidden sm:inline">{SITE_COPY.bottomDock.autoFillButton}</span>
+                    <span className="sm:hidden">+36</span>
                   </button>
                 )}
 
@@ -1111,13 +1111,13 @@ export default function App() {
 
         {/* MODAL 4: PUNTUACIÓN DEL BANQUETE */}
         {activeModal === 'score' && (
-          <div className="fixed inset-0 z-30 bg-black/80 flex items-center justify-center p-4">
-            <div className="sketch-panel rounded w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden">
-              <div className="flex items-center justify-between px-6 py-4 border-b border-[#3a2c24] bg-[#191310]">
-                <div className="flex items-center gap-2.5">
-                  <Trophy className="w-5 h-5 text-[#f59e0b]" />
-                  <div>
-                    <h2 className="text-2xl font-rock text-[#f5efe2]">
+          <div className="fixed inset-0 z-30 bg-black/80 flex items-center justify-center p-2.5 sm:p-4">
+            <div className="sketch-panel rounded w-full max-w-4xl max-h-[92dvh] flex flex-col overflow-hidden">
+              <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#3a2c24] bg-[#191310]">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <Trophy className="w-5 h-5 text-[#f59e0b] shrink-0" />
+                  <div className="min-w-0">
+                    <h2 className="text-xl sm:text-2xl font-rock text-[#f5efe2] truncate">
                       Puntaje de tu Banquete
                     </h2>
                     <p className="text-xs text-[#a89984]">
@@ -1127,13 +1127,13 @@ export default function App() {
                 </div>
                 <button
                   onClick={() => setActiveModal('none')}
-                  className="p-1.5 text-[#a89984] hover:text-white rounded cursor-pointer"
+                  className="p-1.5 text-[#a89984] hover:text-white rounded cursor-pointer shrink-0"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="p-6 overflow-y-auto space-y-6">
+              <div className="p-4 sm:p-6 overflow-y-auto space-y-5 sm:space-y-6">
                 <div className="sketch-card rounded p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                   <div>
                     <div className="text-xs text-[#d97706] font-mono tabular-nums">
@@ -1324,11 +1324,11 @@ export default function App() {
 
         {/* MODAL 5: BANQUETES HISTÓRICOS */}
         {activeModal === 'presets' && (
-          <div className="fixed inset-0 z-30 bg-black/80 flex items-center justify-center p-4">
-            <div className="sketch-panel rounded w-full max-w-3xl overflow-hidden">
-              <div className="flex items-center justify-between px-6 py-4 border-b border-[#3a2c24] bg-[#191310]">
-                <div>
-                  <h2 className="text-2xl font-rock text-[#f5efe2]">
+          <div className="fixed inset-0 z-30 bg-black/80 flex items-center justify-center p-2.5 sm:p-4">
+            <div className="sketch-panel rounded w-full max-w-3xl max-h-[92dvh] flex flex-col overflow-hidden">
+              <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#3a2c24] bg-[#191310] shrink-0">
+                <div className="min-w-0">
+                  <h2 className="text-xl sm:text-2xl font-rock text-[#f5efe2] truncate">
                     Listas completas de 36 temas
                   </h2>
                   <p className="text-xs text-[#a89984]">
@@ -1337,13 +1337,13 @@ export default function App() {
                 </div>
                 <button
                   onClick={() => setActiveModal('none')}
-                  className="p-1.5 text-[#a89984] hover:text-white rounded cursor-pointer"
+                  className="p-1.5 text-[#a89984] hover:text-white rounded cursor-pointer shrink-0"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="p-6 space-y-4">
+              <div className="p-4 sm:p-6 overflow-y-auto space-y-4">
                 {PRESET_BANQUETES.map((preset) => (
                   <div
                     key={preset.id}

@@ -373,20 +373,20 @@ export const BanqueteShareModal: React.FC<BanqueteShareModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-40 bg-black/85 flex items-center justify-center p-4 select-none"
+      className="fixed inset-0 z-40 bg-black/85 flex items-center justify-center p-2 sm:p-4 select-none"
       role="dialog"
       aria-modal="true"
       aria-label="Compartir tu Banquete"
     >
       <canvas ref={canvasRef} className="hidden" />
 
-      <div className="sketch-panel rounded w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div className="sketch-panel rounded w-full max-w-5xl max-h-[92dvh] flex flex-col overflow-hidden">
         {/* Top Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#3a2c24] bg-[#191310]">
-          <div className="flex items-center gap-2.5">
-            <Share2 className="w-5 h-5 text-[#f59e0b]" />
-            <div>
-              <h2 className="text-2xl font-rock text-[#f5efe2]">
+        <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#3a2c24] bg-[#191310] shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Share2 className="w-5 h-5 text-[#f59e0b] shrink-0" />
+            <div className="min-w-0">
+              <h2 className="text-xl sm:text-2xl font-rock text-[#f5efe2] truncate">
                 Compartí tu Banquete
               </h2>
               <p className="text-xs text-[#a89984]">
@@ -398,14 +398,14 @@ export const BanqueteShareModal: React.FC<BanqueteShareModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-[#a89984] hover:text-white rounded cursor-pointer"
+            className="p-1.5 text-[#a89984] hover:text-white rounded cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="p-6 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-0">
+        <div className="p-4 sm:p-6 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 min-h-0">
           {/* Left Column (7 cols): Profile, Social Links & Ranking Publish */}
           <div className="lg:col-span-7 space-y-4">
             {/* Step 1: Nombre y título */}
@@ -434,7 +434,7 @@ export const BanqueteShareModal: React.FC<BanqueteShareModalProps> = ({
                     }}
                     placeholder="Ej: Tete_Mataderos"
                     maxLength={40}
-                    className="w-full px-3 py-2 text-xs bg-[#0d0a09] border border-[#3a2c24] rounded text-[#f5efe2] focus:outline-none focus:border-[#f59e0b]"
+                    className="w-full px-3 py-2 text-base sm:text-xs bg-[#0d0a09] border border-[#3a2c24] rounded text-[#f5efe2] focus:outline-none focus:border-[#f59e0b]"
                   />
                 </div>
 
@@ -454,7 +454,7 @@ export const BanqueteShareModal: React.FC<BanqueteShareModalProps> = ({
                     }}
                     placeholder="Ej: Noche de Huracán en Necochea"
                     maxLength={60}
-                    className="w-full px-3 py-2 text-xs bg-[#0d0a09] border border-[#3a2c24] rounded text-[#f5efe2] focus:outline-none focus:border-[#f59e0b]"
+                    className="w-full px-3 py-2 text-base sm:text-xs bg-[#0d0a09] border border-[#3a2c24] rounded text-[#f5efe2] focus:outline-none focus:border-[#f59e0b]"
                   />
                 </div>
               </div>

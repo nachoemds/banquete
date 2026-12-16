@@ -228,7 +228,7 @@ export const BanqueteInAppPlayer: React.FC<BanqueteInAppPlayerProps> = ({
          ==================================================================== */}
       {currentSong && (
         <div
-          className={`absolute top-[74px] left-2.5 right-2.5 sm:left-auto sm:top-4 sm:right-6 z-20 sketch-panel rounded transition-all ${
+          className={`absolute top-[96px] left-2.5 right-2.5 sm:left-auto sm:top-4 sm:right-6 z-20 sketch-panel rounded transition-all ${
             miniCollapsed ? 'sm:w-[275px]' : 'sm:w-[365px]'
           }`}
         >

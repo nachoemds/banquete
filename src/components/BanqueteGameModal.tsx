@@ -234,7 +234,7 @@ export const BanqueteGameModal: React.FC<BanqueteGameModalProps> = ({
       role="dialog"
       aria-modal="true"
     >
-      <div className="sketch-panel rounded w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden border-2 border-[#4a382d]">
+      <div className="sketch-panel rounded w-full max-w-5xl max-h-[92dvh] flex flex-col overflow-hidden border-2 border-[#4a382d]">
         {/* Header */}
         <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 bg-[#191310] border-b border-[#3a2c24] shrink-0">
           <div className="min-w-0">
@@ -267,27 +267,31 @@ export const BanqueteGameModal: React.FC<BanqueteGameModalProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('camarin')}
-            className={`px-4 py-2.5 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 border-b-2 transition-colors cursor-pointer ${
+            className={`px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 sm:gap-2 border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === 'camarin'
                 ? 'bg-[#221713] text-[#f59e0b] border-[#ef4444]'
                 : 'text-[#a89984] border-transparent hover:text-[#f5efe2]'
             }`}
           >
-            <Sparkles className="w-4 h-4" />
-            <span>Camarín ({unlockedGuestsCount}/5 invitados)</span>
+            <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+            <span>
+              Camarín ({unlockedGuestsCount}/5<span className="hidden sm:inline"> invitados</span>)
+            </span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('ranking')}
-            className={`px-4 py-2.5 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 border-b-2 transition-colors cursor-pointer ${
+            className={`px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 sm:gap-2 border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === 'ranking'
                 ? 'bg-[#221713] text-[#f59e0b] border-[#ef4444]'
                 : 'text-[#a89984] border-transparent hover:text-[#f5efe2]'
             }`}
           >
-            <Trophy className="w-4 h-4" />
-            <span>Ranking y mi entrada</span>
+            <Trophy className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+            <span>
+              Ranking<span className="hidden sm:inline"> y mi entrada</span>
+            </span>
           </button>
         </div>
 
@@ -607,7 +611,7 @@ export const BanqueteGameModal: React.FC<BanqueteGameModalProps> = ({
                       onChange={(e) => setCustomBanqueteName(e.target.value)}
                       placeholder="Nombre de tu Banquete"
                       maxLength={50}
-                      className="w-full px-3 py-2 text-xs bg-[#0d0a09] border border-[#3a2c24] rounded text-[#f5efe2] focus:outline-none focus:border-[#f59e0b]"
+                      className="w-full px-3 py-2 text-base sm:text-xs bg-[#0d0a09] border border-[#3a2c24] rounded text-[#f5efe2] focus:outline-none focus:border-[#f59e0b]"
                     />
                     <input
                       type="text"
@@ -615,7 +619,7 @@ export const BanqueteGameModal: React.FC<BanqueteGameModalProps> = ({
                       onChange={(e) => setCustomAuthorName(e.target.value)}
                       placeholder="Tu nombre o apodo (ej. Tete)"
                       maxLength={36}
-                      className="w-full px-3 py-2 text-xs bg-[#0d0a09] border border-[#3a2c24] rounded text-[#f5efe2] focus:outline-none focus:border-[#f59e0b]"
+                      className="w-full px-3 py-2 text-base sm:text-xs bg-[#0d0a09] border border-[#3a2c24] rounded text-[#f5efe2] focus:outline-none focus:border-[#f59e0b]"
                     />
                   </div>
 
@@ -674,7 +678,7 @@ export const BanqueteGameModal: React.FC<BanqueteGameModalProps> = ({
                     onChange={(e) => setAuthorSearch(e.target.value)}
                     placeholder="Buscar por nombre de usuario..."
                     aria-label="Buscar por nombre de usuario"
-                    className="w-full pl-9 pr-9 py-2 text-xs bg-[#0d0a09] border border-[#3a2c24] rounded text-[#f5efe2] placeholder-[#7c6d5c] focus:outline-none focus:border-[#f59e0b]"
+                    className="w-full pl-9 pr-9 py-2 text-base sm:text-xs bg-[#0d0a09] border border-[#3a2c24] rounded text-[#f5efe2] placeholder-[#7c6d5c] focus:outline-none focus:border-[#f59e0b]"
                   />
                   {authorSearch && (
                     <button

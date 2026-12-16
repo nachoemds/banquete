@@ -159,29 +159,29 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
         )}
 
         {/* Main 4-Step Onboarding Window */}
-        <div className="sketch-panel rounded w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col border-2 border-[#544034] bg-[#140f0d] shadow-2xl">
+        <div className="sketch-panel rounded w-full max-w-4xl max-h-[92dvh] overflow-hidden flex flex-col border-2 border-[#544034] bg-[#140f0d] shadow-2xl">
           {/* Top Header Bar */}
-          <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 bg-[#1b1411] border-b border-[#3a2c24]">
-            <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between gap-2 px-3.5 sm:px-6 py-3 sm:py-3.5 bg-[#1b1411] border-b border-[#3a2c24] shrink-0">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               {/* Compact Tete Pose Badge on Mobile (< md) */}
               {!showWelcomeGreeting && (
                 <img
                   src={currentPose.url}
                   alt={currentPose.alt}
-                  className="md:hidden w-9 h-11 object-contain object-top rounded bg-[#0d0a09] border border-[#4a382d] shrink-0"
+                  className="md:hidden w-8 h-10 object-contain object-top rounded bg-[#0d0a09] border border-[#4a382d] shrink-0"
                 />
               )}
-              <span className="px-2.5 py-1 text-xs font-mono font-bold bg-[#b91c1c] text-white rounded border border-[#f59e0b]/40">
-                GUÍA · PASO {currentStep.number}/04
+              <span className="px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-mono font-bold bg-[#b91c1c] text-white rounded border border-[#f59e0b]/40 whitespace-nowrap shrink-0">
+                GUÍA · {currentStep.number}/04
               </span>
-              <span className="text-xs font-mono uppercase tracking-wider text-[#f59e0b]">
+              <span className="hidden sm:inline text-xs font-mono uppercase tracking-wider text-[#f59e0b] truncate">
                 {currentStep.tag}
               </span>
             </div>
 
             <button
               onClick={onClose}
-              className="px-3 py-1 text-xs font-medium text-[#a89984] hover:text-white bg-[#241b17] hover:bg-[#312520] border border-[#3a2c24] rounded flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="px-2.5 sm:px-3 py-1 text-xs font-medium text-[#a89984] hover:text-white bg-[#241b17] hover:bg-[#312520] border border-[#3a2c24] rounded flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
             >
               <span>Saltar</span>
               <X className="w-3.5 h-3.5" />
@@ -189,7 +189,7 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
           </div>
 
           {/* Step Navigation Tabs */}
-          <div className="grid grid-cols-4 bg-[#0f0b09] border-b border-[#2e231d]">
+          <div className="grid grid-cols-4 bg-[#0f0b09] border-b border-[#2e231d] shrink-0">
             {STEPS.map((st, idx) => {
               const isActive = idx === stepIdx;
               const isCompleted = idx < stepIdx;
@@ -197,7 +197,7 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
                 <button
                   key={st.number}
                   onClick={() => setStepIdx(idx)}
-                  className={`px-3 sm:px-4 py-2.5 text-left border-r last:border-r-0 border-[#261d19] transition-colors cursor-pointer flex items-center gap-2 ${
+                  className={`px-1.5 sm:px-4 py-2 sm:py-2.5 text-center sm:text-left border-r last:border-r-0 border-[#261d19] transition-colors cursor-pointer flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 ${
                     isActive
                       ? 'bg-[#261914] text-[#f5efe2] border-b-2 border-b-[#ef4444]'
                       : isCompleted
@@ -206,7 +206,7 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
                   }`}
                 >
                   <span
-                    className={`w-6 h-6 rounded flex items-center justify-center text-xs font-mono font-bold shrink-0 ${
+                    className={`w-5 h-5 sm:w-6 sm:h-6 rounded flex items-center justify-center text-[11px] sm:text-xs font-mono font-bold shrink-0 ${
                       isActive
                         ? 'bg-[#dc2626] text-white'
                         : isCompleted
@@ -216,7 +216,7 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
                   >
                     {isCompleted ? '✓' : st.number}
                   </span>
-                  <span className="text-xs font-semibold truncate">{st.tag}</span>
+                  <span className="text-[10px] sm:text-xs font-semibold truncate max-w-full">{st.tag}</span>
                 </button>
               );
             })}
@@ -574,7 +574,7 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
           />
 
           {/* Parchment Speech Bubble + External Action Buttons Container */}
-          <div className="relative z-30 w-full max-w-[540px] md:max-w-[620px] lg:max-w-[690px] md:ml-[28vw] lg:ml-[26vw] md:-mt-[10vh] flex flex-col items-end">
+          <div className="relative z-30 w-full max-w-[540px] md:max-w-[620px] lg:max-w-[690px] -mt-[14dvh] sm:-mt-[10dvh] md:ml-[28vw] lg:ml-[26vw] md:-mt-[10vh] flex flex-col items-end">
             {/* Auto-Sizing Hand-Drawn Parchment Speech Bubble */}
             <div
               onClick={() => {
@@ -669,7 +669,7 @@ export const BanqueteOnboardingModal: React.FC<BanqueteOnboardingModalProps> = (
                       onChange={(e) => setAliasInput(e.target.value)}
                       placeholder="Escribí tu nombre o apodo (ej. Tete)..."
                       maxLength={40}
-                      className="flex-1 px-3.5 py-2 sm:px-4 sm:py-2.5 text-sm sm:text-base font-bold bg-[#fdf6e7] text-[#181310] placeholder-[#7a6852] border-2 border-[#181310] rounded-xl focus:outline-none focus:border-[#b91c1c] shadow-inner"
+                      className="flex-1 px-3.5 py-2 sm:px-4 sm:py-2.5 text-base font-bold bg-[#fdf6e7] text-[#181310] placeholder-[#7a6852] border-2 border-[#181310] rounded-xl focus:outline-none focus:border-[#b91c1c] shadow-inner"
                     />
                   </form>
                 </div>

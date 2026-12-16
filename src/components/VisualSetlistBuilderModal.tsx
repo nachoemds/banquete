@@ -365,11 +365,11 @@ export const VisualSetlistBuilderModal: React.FC<VisualSetlistBuilderModalProps>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => setShowPresetsBar((prev) => !prev)}
-              className={`px-3 py-1.5 text-xs font-semibold rounded border flex items-center gap-1.5 cursor-pointer transition-colors ${
+              className={`px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded border flex items-center gap-1.5 cursor-pointer transition-colors ${
                 showPresetsBar
                   ? 'bg-[#2b1f14] text-[#f59e0b] border-[#f59e0b]'
                   : 'sketch-card hover:bg-[#2c211c] text-[#d6c9b8]'
@@ -552,7 +552,7 @@ export const VisualSetlistBuilderModal: React.FC<VisualSetlistBuilderModalProps>
                       }
                     }}
                     placeholder="Buscar tema o disco..."
-                    className="w-full pl-9 pr-8 py-1.5 text-xs bg-[#0d0a09] border border-[#3a2c24] rounded text-[#f5efe2] placeholder-[#756756] focus:outline-none focus:border-[#f59e0b]"
+                    className="w-full pl-9 pr-8 py-1.5 text-base sm:text-xs bg-[#0d0a09] border border-[#3a2c24] rounded text-[#f5efe2] placeholder-[#756756] focus:outline-none focus:border-[#f59e0b]"
                   />
                   {searchQuery && (
                     <button
